@@ -1,0 +1,39 @@
+# Free deployment: Render (API) + Supabase (Postgres) + Cloudflare Workers AI (models).
+# Render asks for every `sync: false` value when the blueprint is created.
+services:
+  - type: web
+    name: aletheia-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.railway
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL # Supabase "Session pooler" string, user aletheia_app.<project-ref>
+        sync: false
+      - key: LLM_BASE_URL # https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1
+        sync: false
+      - key: LLM_API_KEY # Cloudflare Workers AI token
+        sync: false
+      - key: OPENAI_BASE_URL # same value as LLM_BASE_URL
+        sync: false
+      - key: OPENAI_API_KEY # same Cloudflare token
+        sync: false
+      - key: AUTH_JWT_PUBLIC_KEY
+        sync: false
+      - key: LLM_PROVIDER
+        value: openai_compatible
+      - key: ALETHEIA_MODEL
+        value: "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+      - key: EMBEDDING_MODEL
+        value: "@cf/baai/bge-m3"
+      # Start Biolab once: each start takes ~30s on the free CPU.
+      - key: BIOLAB_PERSISTENT
+        value: "true"
+      # Off: the free plan has no disk, so recorded evidence would vanish on restart.
+      - key: BIOLAB_LEDGER
+        value: "false"
+      # Cloudflare's free allowance is about 20 answers a day.
+      - key: DAILY_RUNS_PER_USER
+        value: "5"
+      - key: DAILY_RUNS_TOTAL
+        value: "15"
