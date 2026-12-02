@@ -20,7 +20,7 @@ COPY scripts/ ./scripts/
 # Biolab MCP server (real PubMed retrieval), fetched at build time from a pinned commit of
 # the public repo so the image builds from a plain git deploy with no local upload.
 # Bump BIOLAB_REF to pick up Biolab changes.
-ARG BIOLAB_REF=8b55e4d66fb2f3a7be1c83605ea77daae081b916
+ARG BIOLAB_REF=20637ae5a28925bf89f517fa5302200e67c5c0ba
 RUN mkdir -p biolab_vendor \
     && curl -fsSL "https://github.com/srikarjy/Biolab-mcp-server/archive/${BIOLAB_REF}.tar.gz" \
        | tar -xz --strip-components=1 -C biolab_vendor \
@@ -30,9 +30,11 @@ RUN mkdir -p biolab_vendor \
 
 ENV BIOLAB_PROJECT_PATH=/app/biolab_vendor
 ENV BIOLAB_PYTHON_BIN=/usr/local/bin/python
-ENV BIOLAB_DB_PATH=/app/biolab_vendor/biolab.db
+# Mount a persistent volume at /data, or the audit trail is lost on every redeploy.
+ENV BIOLAB_DB_PATH=/data/biolab.db
 
-RUN useradd --create-home appuser && chown -R appuser /app/biolab_vendor
-USER appuser
+RUN useradd --create-home appuser && mkdir /data && chown -R appuser /app/biolab_vendor /data
+ENV HOME=/home/appuser
 
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Volumes are mounted owned by root, so fix ownership at start, then drop to appuser.
+CMD ["sh", "-c", "chown -R appuser /data && exec setpriv --reuid=appuser --regid=appuser --init-groups uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
