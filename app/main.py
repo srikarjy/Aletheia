@@ -38,6 +38,11 @@ from app.infrastructure.state import ANY_OWNER, Owner
 from app.logging import configure_logging, get_logger, request_id_middleware
 from app.llm import get_runtime_config
 from app.schemas import Claim, DebateRequest,DebateResponse, Source, TranscriptEntry
+from app.dna_degradation import analyze_sequence
+from app.dna_degradation_schemas import DNADegenerationRequest, DNADegenerationResponse
+from app.a2a import router as a2a_router
+from app.learning_auditor import audit_learning_response
+from app.learning_auditor_schemas import LearningAuditInput, LearningAuditResponse
 
 runtime_state = RuntimeState()
 # Kept as named module-level stores for backwards-compatible imports in the eval
@@ -307,6 +312,41 @@ class JobStatusResponse(BaseModel):
     cache_hit: bool = False
 
 
+@app.post("/genai/dna-degradation/analyze", response_model=DNADegenerationResponse)
+async def dna_degradation_analysis(
+    request: DNADegenerationRequest,
+    principal: Principal = Depends(require_user),
+) -> DNADegenerationResponse:
+    """Audit where a DNA-to-language transformer pipeline can lose information.
+
+    This endpoint is deterministic and has no LLM or database dependency.  It
+    provides the baseline ledger that future model adapters enrich with measured
+    hidden-state, attention, logit, and output-grounding metrics.
+    """
+    try:
+        return DNADegenerationResponse(**analyze_sequence(
+            request.sequence, k=request.k, stride=request.stride, max_tokens=request.max_tokens
+        ))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/learning/audit-response", response_model=LearningAuditResponse)
+async def learning_audit_response(request: LearningAuditInput, principal: Principal = Depends(require_user)) -> LearningAuditResponse:
+    """Audit a learning response without automatically grading the student."""
+    try:
+        result = audit_learning_response(**request.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return LearningAuditResponse(
+        status="success",
+        summary="Learning response audit completed.",
+        next_actions=[result["next_action"]],
+        artifacts=[],
+        result=result,
+    )
+
+
 @app.post("/debate", response_model=DebateResponse)
 async def debate_sync(request: DebateRequest, principal: Principal = Depends(require_user)) -> DebateResponse:
     """
@@ -528,6 +568,7 @@ async def health_check() -> dict:
 # Include batch router
 from app.batch import router as batch_router
 app.include_router(batch_router)
+app.include_router(a2a_router)
 
 # Serve frontend in production
 frontend_dist = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist")

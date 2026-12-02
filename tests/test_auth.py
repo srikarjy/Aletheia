@@ -180,6 +180,9 @@ POLICY = {
     ("GET", "/batch/debate/{batch_id}"): {"admin"},
     ("POST", "/batch/eval/run"): {"admin"},
     ("GET", "/batch/eval/claims"): {"admin"},
+    ("POST", "/genai/dna-degradation/analyze"): {"student", "admin"},
+    ("POST", "/a2a"): {"student", "admin"},
+    ("POST", "/learning/audit-response"): {"student", "admin"},
 }
 
 # Operations that are intentionally open. FastAPI's own /docs and /openapi.json and the
