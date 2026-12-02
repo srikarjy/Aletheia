@@ -440,12 +440,14 @@ def _require_biolab_config() -> None:
 
 
 @asynccontextmanager
-async def biolab_session():
-    """One initialized Biolab subprocess, for callers that make several tool calls."""
-    _require_biolab_config()
+async def _biolab_process():
+    """Start a Biolab subprocess and yield an initialized session to it."""
     biolab_path = os.environ["BIOLAB_PROJECT_PATH"]
     params = StdioServerParameters(
         command=os.environ.get("BIOLAB_PYTHON_BIN", f"{biolab_path}/.venv/bin/python"),
+        # --stdio: Biolab's __main__ has defaulted to its deployed
+        # streamable-HTTP transport since the HF Space deployment; this
+        # subprocess needs the stdio transport it originally spoke.
         args=["-m", "biolab.server", "--stdio"],
         cwd=biolab_path,
         env={**os.environ, "BIOLAB_DB_PATH": os.environ["BIOLAB_DB_PATH"]},
@@ -454,6 +456,57 @@ async def biolab_session():
         async with ClientSession(read, write) as session:
             await session.initialize()
             yield session
+
+
+class _SharedBiolab:
+    """One long-lived Biolab process. A single task owns it, because the stdio client
+    must be opened and closed from the same task."""
+
+    def __init__(self):
+        self.loop = asyncio.get_running_loop()
+        self.ready: asyncio.Future = self.loop.create_future()
+        self.stop = asyncio.Event()
+        self.task = self.loop.create_task(self._run())
+
+    async def _run(self):
+        try:
+            async with _biolab_process() as session:
+                self.ready.set_result(session)
+                await self.stop.wait()
+        except Exception as exc:
+            if not self.ready.done():
+                self.ready.set_exception(exc)
+
+    def usable(self) -> bool:
+        return self.loop is asyncio.get_running_loop() and not self.stop.is_set() and not self.task.done()
+
+
+_shared: _SharedBiolab | None = None
+
+
+@asynccontextmanager
+async def biolab_session():
+    """An initialized Biolab session. By default each use starts its own process.
+    BIOLAB_PERSISTENT=true reuses one, which matters on small CPUs where starting
+    Biolab takes tens of seconds."""
+    global _shared
+    _require_biolab_config()
+    if os.environ.get("BIOLAB_PERSISTENT", "").lower() != "true":
+        async with _biolab_process() as session:
+            yield session
+        return
+    if _shared is None or not _shared.usable():
+        _shared = _SharedBiolab()
+    shared = _shared
+    # shield: one caller giving up must not cancel the start for the others
+    session = await asyncio.shield(shared.ready)
+    try:
+        yield session
+    except (RuntimeError, TimeoutError, ValueError):
+        raise  # the tool failed or was slow; the process is fine
+    except Exception:
+        shared.stop.set()  # broken connection: the next use starts a new process
+        raise
 
 
 async def call_session_tool(session, tool_name: str, arguments: dict) -> dict:
@@ -474,31 +527,14 @@ async def _call_biolab_tool(
     """Spawn the Biolab MCP server as a stdio subprocess and call one tool.
     A tool error containing empty_marker means "genuinely zero hits" and maps
     to empty_result; any other tool error raises."""
-    biolab_path = os.environ["BIOLAB_PROJECT_PATH"]
-    biolab_db_path = os.environ["BIOLAB_DB_PATH"]
-    biolab_python = os.environ.get("BIOLAB_PYTHON_BIN", f"{biolab_path}/.venv/bin/python")
-    params = StdioServerParameters(
-        command=biolab_python,
-        # --stdio: Biolab's __main__ has defaulted to its deployed
-        # streamable-HTTP transport since the HF Space deployment; this
-        # subprocess needs the stdio transport it originally spoke.
-        args=["-m", "biolab.server", "--stdio"],
-        cwd=biolab_path,
-        env={
-            **os.environ,
-            "BIOLAB_DB_PATH": biolab_db_path,
-        },
-    )
-    async with stdio_client(params) as (read, write):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
-            result = await asyncio.wait_for(
-                session.call_tool(tool_name, arguments),
-                timeout=timeout,
-            )
-            if result.isError:
-                message = result.content[0].text if result.content else "unknown error"
-                if empty_marker in message:
-                    return empty_result
-                raise RuntimeError(f"Biolab {tool_name} failed: {message}")
-            return json.loads(result.content[0].text)
+    async with biolab_session() as session:
+        result = await asyncio.wait_for(
+            session.call_tool(tool_name, arguments),
+            timeout=timeout,
+        )
+        if result.isError:
+            message = result.content[0].text if result.content else "unknown error"
+            if empty_marker in message:
+                return empty_result
+            raise RuntimeError(f"Biolab {tool_name} failed: {message}")
+        return json.loads(result.content[0].text)

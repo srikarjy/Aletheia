@@ -33,7 +33,8 @@ EMBEDDINGS_PROVIDER = os.environ.get("EMBEDDINGS_PROVIDER", "openai").lower()
 if EMBEDDINGS_PROVIDER not in {"openai", "hf"}:
     raise ValueError(f"Unsupported EMBEDDINGS_PROVIDER: {EMBEDDINGS_PROVIDER} (use openai or hf)")
 
-EMBEDDING_MODEL = "text-embedding-3-small"  # OpenAI model; kept for compatibility
+# With OPENAI_BASE_URL set, the same path serves any OpenAI-compatible embeddings API.
+EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "text-embedding-3-small")
 HF_EMBEDDING_MODEL = os.environ.get("HF_EMBEDDING_MODEL", "NeuML/pubmedbert-base-embeddings")
 HF_EMBEDDING_PAD = os.environ.get("HF_EMBEDDING_PAD", "true").lower() != "false"
 EMBEDDING_DIM = int(os.environ.get("EMBEDDING_DIM", "1536"))
@@ -79,12 +80,12 @@ def fit_dimension(vector: list[float]) -> list[float]:
         return vector
     if n > EMBEDDING_DIM:
         raise ValueError(
-            f"{HF_EMBEDDING_MODEL} produces {n}-dim vectors but EMBEDDING_DIM={EMBEDDING_DIM}. "
+            f"The embedding model produces {n}-dim vectors but EMBEDDING_DIM={EMBEDDING_DIM}. "
             f"Raise EMBEDDING_DIM and migrate the schema, or choose a smaller model."
         )
     if not HF_EMBEDDING_PAD:
         raise ValueError(
-            f"{HF_EMBEDDING_MODEL} produces {n}-dim vectors but EMBEDDING_DIM={EMBEDDING_DIM} "
+            f"The embedding model produces {n}-dim vectors but EMBEDDING_DIM={EMBEDDING_DIM} "
             f"and HF_EMBEDDING_PAD=false. Set EMBEDDING_DIM={n} and apply the migration "
             f"(db/migrations/embedding_dim_768.sql for 768), or allow zero-padding."
         )
@@ -104,7 +105,7 @@ def embed(text: str) -> list[float]:
 
     if _client is not None:
         response = _client.embeddings.create(model=EMBEDDING_MODEL, input=text)
-        embedding = response.data[0].embedding
+        embedding = fit_dimension(response.data[0].embedding)
     elif not _MOCK and EMBEDDINGS_PROVIDER == "hf":
         embedding = _embed_hf(text)
     else:
