@@ -26,6 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.budget import Budget, BudgetExceeded, budget_scope
+from app.quota import consume_run
 from app.auth import Principal, Role, require_admin, require_user
 from app.agents.advocate import advocate
 from app.agents.skeptic import skeptic
@@ -371,6 +372,7 @@ async def debate_sync(request: DebateRequest, principal: Principal = Depends(req
         _remember(result, "single_call", owner=principal.sub, from_cache=True)
         return result
 
+    consume_run(principal.sub)
     debate_id = str(uuid4())
     result = await run_synthesis_pipeline(claim, debate_id)
     _cache_put(claim_hash, result)
@@ -392,6 +394,7 @@ async def debate_multi_agent(request: DebateRequest, principal: Principal = Depe
     if not claim:
         raise HTTPException(status_code=400, detail="Claim cannot be empty")
 
+    consume_run(principal.sub)
     debate_id = str(uuid4())
     result = await run_debate_pipeline(claim, debate_id)
     _remember(result, "multi_agent", owner=principal.sub)
@@ -411,6 +414,9 @@ async def debate_async(
     claim = request.claim.strip()
     if not claim:
         raise HTTPException(status_code=400, detail="Claim cannot be empty")
+    # Same rule as POST /debate/multi-agent; without this the async route bypasses it.
+    if request.multi_agent and principal.role != Role.admin:
+        raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     # Check cache first
     claim_hash = get_claim_hash(claim)
@@ -431,6 +437,7 @@ async def debate_async(
             cache_hit=True,
         )
 
+    consume_run(principal.sub)
     job_id = str(uuid4())
     job_store[job_id] = {
         "status": "pending",
