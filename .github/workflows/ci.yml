@@ -20,11 +20,11 @@ jobs:
         env:
           POSTGRES_USER: aletheia
           POSTGRES_PASSWORD: aletheia
-          POSTGRES_DB: aletheia
+          POSTGRES_DB: aletheia_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -h 127.0.0.1 -U aletheia -d aletheia"
+          --health-cmd "pg_isready -h 127.0.0.1 -U aletheia -d aletheia_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -34,7 +34,10 @@ jobs:
       MOCK_LLM: "true"
       MOCK_EMBEDDINGS: "true"
       MOCK_RETRIEVAL: "true"
-      DATABASE_URL: postgresql://aletheia:aletheia@localhost:5432/aletheia
+      # Deliberately not DATABASE_URL: with a live DATABASE_URL the app persists jobs and
+      # memory to Postgres and the in-memory ownership tests see leftovers. tests/conftest.py
+      # keeps an unreachable DATABASE_URL; the Postgres-backed tests use TEST_DATABASE_URL.
+      TEST_DATABASE_URL: postgresql://aletheia:aletheia@localhost:5432/aletheia_test
 
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +62,7 @@ jobs:
       - name: Apply database schema to the pgvector service
         run: |
           sudo apt-get install -y --no-install-recommends postgresql-client
-          PGPASSWORD=aletheia psql -h localhost -U aletheia -d aletheia -v ON_ERROR_STOP=1 -f db/init.sql
+          PGPASSWORD=aletheia psql -h localhost -U aletheia -d aletheia_test -v ON_ERROR_STOP=1 -f db/init.sql
 
       # TestRagasIntegration is deselected: ragas, datasets and langchain-openai are not
       # declared dependencies, and test_ragas_evaluation_runs calls the OpenAI API with a
