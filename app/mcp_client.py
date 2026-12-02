@@ -378,7 +378,7 @@ async def search_pubmed(query: str, agent_id: str, max_results: int = 5, timeout
 
 
 @telemetry.traced_tool("search_europepmc")
-async def search_europepmc(query: str, agent_id: str, max_results: int = 5, timeout: float = 30.0) -> dict:
+async def search_europepmc(query: str, agent_id: str, max_results: int = 5, timeout: float = 60.0) -> dict:
     """Search Europe PMC (includes preprints) via Biolab. Same grounding and
     audit-trail properties as search_pubmed. In MOCK_RETRIEVAL mode returns no
     articles — mock fixtures exist only for PubMed, and inventing supplementary
