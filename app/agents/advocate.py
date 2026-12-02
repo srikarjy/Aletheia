@@ -24,7 +24,7 @@ from app.retriever import screened_search
 from app.prompts import ADVOCATE_PROMPT_TEMPLATE, prompt_hash
 
 ADVOCATE_AGENT_ID = "aletheia:advocate"
-MODEL = os.environ.get("ALETHEIA_MODEL", "claude-sonnet-4-5")
+MODEL = os.environ.get("ALETHEIA_MODEL", "claude-sonnet-5-5")
 
 BUILD_CASE_TOOL = {
     "name": "build_case",

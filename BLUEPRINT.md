@@ -96,7 +96,7 @@ every step the advocate took, in order, each linked to a real `source_paper_id`.
 exit criteria: for the claim "BRCA1 mutations increase pancreatic cancer risk",
 `app/agents/advocate.py` retrieves real evidence via Biolab, writes one "retrieve"
 provenance row per paper (each with a real `source_paper_id` + `retrieval_id`), then
-calls Claude (`claude-sonnet-4-5`, forced tool-use for structured output) to build an
+calls Claude (`claude-sonnet-4-5` at the time, historical; default is now `claude-sonnet-5-5`; forced tool-use for structured output) to build an
 evidence-based case, writing one "appraise" row with a real `prompt_version` hash
 (Q7). The case itself is genuinely grounded — it cited 4 of the 5 retrieved papers
 with direct quotes, and correctly did not cite the 5th (an ATM founder-variant paper

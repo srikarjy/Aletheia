@@ -33,7 +33,8 @@ from app.llm import call_tool, reset_cost_tracker, _client as llm_client
 from app.mcp_client import search_pubmed
 from app.prompts import ADVOCATE_PROMPT_TEMPLATE, prompt_hash
 
-BASELINE_MODEL = "claude-sonnet-4-5"
+# The n=10 run in the README used claude-sonnet-4-5 (historical, retired 2026-11-30).
+BASELINE_MODEL = "claude-sonnet-5-5"
 ADVOCATE_AGENT_ID = "aletheia:advocate"
 
 BASELINE_TOOL = {

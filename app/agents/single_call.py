@@ -54,7 +54,7 @@ logger = logging.getLogger(__name__)
 # the difference between a demo a grad student can leave running and one they
 # can't. The default stays what the Phase 6 eval measured, so results remain
 # comparable unless a deployment explicitly opts into a different model.
-MODEL = os.environ.get("ALETHEIA_MODEL", "claude-sonnet-4-5")
+MODEL = os.environ.get("ALETHEIA_MODEL", "claude-sonnet-5-5")
 AGENT_ID = "aletheia:single_call"
 
 # Rubric v1, imported verbatim from app.prompts.CONFIDENCE_RUBRIC_V1 (see that

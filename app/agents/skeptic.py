@@ -19,7 +19,7 @@ from app.guardrails import screen_agent_text
 from app.llm import call_tool, provenance_payload, _client as llm_client
 from app.prompts import SKEPTIC_PROMPT_TEMPLATE, prompt_hash
 
-MODEL = os.environ.get("ALETHEIA_MODEL", "claude-sonnet-4-5")
+MODEL = os.environ.get("ALETHEIA_MODEL", "claude-sonnet-5-5")
 
 RAISE_CHALLENGES_TOOL = {
     "name": "raise_challenges",

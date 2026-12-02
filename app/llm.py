@@ -57,15 +57,18 @@ def _build_client() -> Anthropic | OpenAI | None:
 
 _client: Anthropic | OpenAI | None = _build_client()
 
-# $/1M tokens. claude-sonnet-4-5 isn't in Anthropic's current pricing page (superseded
-# by claude-sonnet-5) — this is the last publicly documented Sonnet-4.x rate, not a
-# live-verified number. Re-check against platform.claude.com/docs/en/pricing before
-# treating a cost figure derived from this as billing-accurate.
+# $/1M tokens, checked against platform.claude.com/docs/en/about-claude/pricing on
+# 2026-12-02. claude-sonnet-4-5 is retired (2026-11-30) and kept only so historical
+# eval costs stay reproducible. claude-haiku-5-5 uses the <=100k-token-prompt rate; the
+# page lists $0.50/$2.50 for prompts over 100k, which this pipeline does not send.
 PRICING_PER_MILLION_TOKENS: dict[str, dict[str, float]] = {
-    "claude-sonnet-4-5": {"input": 3.00, "output": 15.00},
-    "claude-sonnet-5": {"input": 3.00, "output": 15.00},
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00},
+    "claude-opus-5-5": {"input": 4.00, "output": 20.00},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50},
+    "claude-sonnet-5": {"input": 2.00, "output": 10.00},
     "claude-opus-5": {"input": 5.00, "output": 25.00},
     "claude-haiku-4-5": {"input": 1.00, "output": 5.00},
+    "claude-sonnet-4-5": {"input": 3.00, "output": 15.00},  # historical (retired 2026-11-30)
 }
 
 _cost_lock = threading.Lock()
@@ -75,7 +78,7 @@ _cost_tracker = {"input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "calls"
 def get_runtime_config() -> dict[str, str]:
     return {
         "provider": "mock" if _client is None else LLM_PROVIDER,
-        "model": os.environ.get("ALETHEIA_MODEL", "claude-sonnet-4-5"),
+        "model": os.environ.get("ALETHEIA_MODEL", "claude-sonnet-5-5"),
     }
 
 
@@ -85,7 +88,7 @@ def provenance_payload(payload: dict, model: str | None = None) -> dict:
         **payload,
         "_runtime": {
             "provider": "mock" if _client is None else LLM_PROVIDER,
-            "model": model or os.environ.get("ALETHEIA_MODEL", "claude-sonnet-4-5"),
+            "model": model or os.environ.get("ALETHEIA_MODEL", "claude-sonnet-5-5"),
         },
     }
 

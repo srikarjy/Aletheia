@@ -16,7 +16,7 @@ A multi-agent scientific reasoning system where AI agents with distinct epistemi
 
 **This is a research prototype, not a medical or clinical decision-making tool.** Outputs are LLM-generated reasoning over retrieved abstracts and are not validated for accuracy — see [Results & Limitations](#results--limitations) below before drawing any conclusion from its output about an actual health claim.
 
-**Live demo:** [srikarjy025-aletheia.hf.space](https://srikarjy025-aletheia.hf.space) (password-protected — request access). Real Claude Sonnet 4.5 reasoning against real, live PubMed retrieval via the bundled Biolab MCP server, with a real bundled Postgres+pgvector store.
+**Live demo:** [srikarjy025-aletheia.hf.space](https://srikarjy025-aletheia.hf.space) (password-protected — request access). Real Claude reasoning (default model `claude-sonnet-5-5`) against real, live PubMed retrieval via the bundled Biolab MCP server, with a real bundled Postgres+pgvector store.
 
 ---
 
@@ -136,7 +136,7 @@ The thesis of Aletheia is that debate reduces unsupported claims vs a single-mod
 
 ## Results & Limitations
 
-**Most recent real run (n=10):** the eval harness (`scripts/run_phase6.py`) was run end-to-end against real Claude Sonnet 4.5 calls and real PubMed retrieval via Biolab MCP, across all 10 externally-cited claims.
+**Most recent real run (n=10):** the eval harness (`scripts/run_phase6.py`) was run end-to-end against real `claude-sonnet-4-5` calls (historical: retired on the Claude API 2026-11-30, so this exact run is no longer reproducible with that model ID) and real PubMed retrieval via Biolab MCP, across all 10 externally-cited claims.
 
 | Metric | Baseline (single-shot) | Debate (advocate→skeptic→synthesizer) | Delta |
 |---|---|---|---|
