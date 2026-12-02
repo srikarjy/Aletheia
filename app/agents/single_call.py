@@ -443,6 +443,7 @@ async def single_call(conn: psycopg.Connection, claim: str, debate_id: UUID) -> 
         "confidence_rationale": resolution["confidence_rationale"],
         "signal_breakdown": resolution["signal_breakdown"],
         "driving_provenance_ids": driving_provenance_ids,
+        "cited_ids": resolution["cited_pmids"],
         "papers": papers,
         "trials": trials,
         "retrieval_warnings": retrieval_warnings,

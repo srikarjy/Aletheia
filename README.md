@@ -55,7 +55,8 @@ curl -X POST localhost:8000/debate \
 **Real answers** (costs API credit): leave out the three `MOCK_` variables, set
 `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`, and point `BIOLAB_PROJECT_PATH` and `BIOLAB_DB_PATH`
 at a checkout of [Biolab MCP Server](https://github.com/srikarjy/Biolab-mcp-server) (commit
-`8b55e4d`) with its own `.venv`.
+`8b55e4d`) with its own `.venv`. Set `BIOLAB_LEDGER=true` to also
+record each answer as a Biolab claim linked to the papers it retrieved.
 
 ## 📄 License
 

@@ -56,6 +56,7 @@ class Source(BaseModel):
     retracted: bool = False
     concern: bool = False
     retraction_notice: str | None = None
+    retrieval_id: str | None = None  # the Biolab record this source was read from
 
 
 class SignalBreakdown(BaseModel):
@@ -84,3 +85,4 @@ class DebateResponse(BaseModel):
     driving_provenance_ids: list[int]
     transcript: list[TranscriptEntry]
     sources: list[Source]
+    biolab_claim_id: str | None = None  # set when the evidence was recorded in Biolab
