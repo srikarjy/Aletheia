@@ -4,9 +4,14 @@ import contextvars
 import logging
 import sys
 import uuid
-from typing import Any
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
 import structlog
+
+if TYPE_CHECKING:
+    from starlette.requests import Request
+    from starlette.responses import Response
 
 # Context variable to hold request ID across async boundaries
 request_id_var: contextvars.ContextVar[str | None] = contextvars.ContextVar("request_id", default=None)
@@ -84,8 +89,6 @@ def get_logger(name: str | None = None) -> structlog.BoundLogger:
 # Middleware for FastAPI to set request ID
 async def request_id_middleware(request: "Request", call_next: "Callable") -> "Response":
     """FastAPI middleware to set request ID for each request."""
-    from starlette.requests import Request
-    from starlette.responses import Response
     
     rid = request.headers.get("X-Request-ID") or str(uuid.uuid4())[:8]
     token = request_id_var.set(rid)

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Patch ragas to use new langchain_google_vertexai import location."""
-import re
 
 file_path = '/usr/local/lib/python3.12/site-packages/ragas/llms/base.py'
 

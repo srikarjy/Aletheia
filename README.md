@@ -43,7 +43,7 @@ A multi-agent scientific reasoning system where AI agents with distinct epistemi
 | 5 | Scale to a curated eval set with zero manual intervention | ✅ Done 2026-07-15 (expanded to 10 externally-cited claims 2026-08-10) |
 | 6 | Eval harness: debate vs single-model baseline, with numbers | ✅ Harness built, real n=10 run: debate **underperformed baseline on every metric at 7.4x cost** — [see Results](#results--limitations) |
 
-**New: Interactive React frontend, async job queue, batch processing, caching.**
+**New: Next.js frontend with an auth proxy, async job queue, batch processing, caching.**
 
 ### What changed since August
 
@@ -179,7 +179,7 @@ The thesis of Aletheia is that debate reduces unsupported claims vs a single-mod
 
 | Layer | Tool | Why |
 |---|---|---|
-| Frontend | React + Vite + TypeScript | Interactive web interface for real users |
+| Frontend | Next.js (App Router) + TypeScript | Sign-in and claim checker for real users (`web/`) |
 | Backend | FastAPI | Serves structured debate to browser, async job queue |
 | Agent loop | Custom Python | Full control over provenance artifacts |
 | Evidence retrieval | Biolab MCP + PubMed | Grounded, citable sources |
@@ -205,15 +205,14 @@ The thesis of Aletheia is that debate reduces unsupported claims vs a single-mod
 - **Evaluation Runner**: `/batch/eval/run` executes the full curated eval set
 - **Health & Cache Stats**: `/health`, `/cache/stats`, `/cache/clear`
 
-### Interactive Frontend (React + Vite)
-- Real-time debate visualization with provenance trace
-- Collapsible transcript, sources, and raw JSON
-- Confidence bar with verdict badge
-- Example claims pre-loaded
-- Copy-to-clipboard for sharing results
-- Async progress UI with a fast synthesis / full debate mode switch
-- Durable research memory for reopening prior analyses
-- Runtime control-plane view for API, cache, persistence, and LLM provider status
+### Frontend (`web/`, Next.js)
+- Sign-in page and a claim checker that submits an async debate job and polls it
+- Backend-for-frontend routes (`/api/auth/*`, `/api/aletheia/[...path]`) keep the JWT
+  server-side; the browser never calls the FastAPI service directly
+- Typed API client generated from `web/openapi/openapi.json` (`npm run gen:api`)
+- Run it with `cd web && npm install && npm run dev`; it expects the API at
+  `ALETHEIA_API_URL` (default `http://localhost:8000`). The dev-login switch is
+  `DEV_LOGIN_ENABLED=true` and is ignored in production builds.
 
 ### LLM provider gateway
 
@@ -317,7 +316,7 @@ is claimed. Nothing in the example applies an update; it only proposes one.
 docker compose up -d
 
 # API available at http://localhost:8000
-# Frontend available at http://localhost:3000 (after building)
+# Frontend: run separately, see Frontend above (not part of docker compose)
 ```
 
 ### Manual Development
@@ -332,7 +331,7 @@ poetry install
 poetry run uvicorn app.main:app --reload --port 8000
 
 # 4. In another terminal, run frontend dev server
-cd frontend && npm install && npm run dev
+cd web && npm install && npm run dev
 ```
 
 ### Environment Variables
@@ -464,16 +463,10 @@ Aletheia/
 │   └── __init__.py
 ├── db/
 │   └── init.sql         # Schema migrations
-├── frontend/
-│   ├── src/
-│   │   ├── App.tsx      # Main React app
-│   │   ├── main.tsx     # Entry point
-│   │   └── index.css    # Styles
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.ts
-│   ├── Dockerfile
-│   └── nginx.conf
+├── web/                 # Next.js frontend and auth proxy
+│   ├── src/app/         # Pages and /api routes
+│   ├── src/components/  # Claim checker, session
+│   └── src/lib/         # API client, proxy policy
 ├── scripts/
 │   ├── run_phase1.py    # Retrieval verification
 │   ├── run_phase2.py    # Advocate verification

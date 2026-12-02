@@ -5,7 +5,6 @@ Three boundaries, one test group each:
 A poisoned abstract must not reach any agent's prompt, and an agent that has been
 talked into writing instructions must not be able to pass them to the next agent.
 """
-import json
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import UUID
 

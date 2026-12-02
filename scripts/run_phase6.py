@@ -20,7 +20,6 @@ import time
 from pathlib import Path
 from uuid import UUID
 
-import psycopg
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -31,7 +30,7 @@ from app.db import connect
 from app.embeddings import embed
 from app.llm import call_tool, reset_cost_tracker, _client as llm_client
 from app.mcp_client import search_pubmed
-from app.prompts import ADVOCATE_PROMPT_TEMPLATE, prompt_hash
+from app.prompts import prompt_hash
 
 # The n=10 run in the README used claude-sonnet-4-5 (historical, retired 2026-11-30).
 BASELINE_MODEL = "claude-sonnet-5-5"
@@ -375,12 +374,12 @@ async def main() -> None:
         baseline_citation_acc = sum(c["baseline"]["citation_accuracy"] for c in comparisons) / len(comparisons)
         debate_citation_acc = sum(c["debate"]["citation_accuracy"] for c in comparisons) / len(comparisons)
 
-        print(f"Mechanical unsupported claim rate:")
+        print("Mechanical unsupported claim rate:")
         print(f"  Baseline: {baseline_unsupported}/{len(comparisons)} = {baseline_unsupported/len(comparisons):.1%}")
         print(f"  Debate:   {debate_unsupported}/{len(comparisons)} = {debate_unsupported/len(comparisons):.1%}")
         print(f"  Delta:    {(debate_unsupported - baseline_unsupported)/len(comparisons):+.1%}")
 
-        print(f"\nCitation accuracy (LLM-judge):")
+        print("\nCitation accuracy (LLM-judge):")
         print(f"  Baseline: {baseline_citation_acc:.2f}")
         print(f"  Debate:   {debate_citation_acc:.2f}")
         print(f"  Delta:    {debate_citation_acc - baseline_citation_acc:+.2f}")
@@ -392,7 +391,7 @@ async def main() -> None:
         debate_cost = sum(
             debates.get(c["claim_id"], {}).get("cost", {}).get("cost_usd", 0.0) for c in comparisons
         )
-        print(f"\nCost (Claude API, estimated — see app/llm.py PRICING_PER_MILLION_TOKENS):")
+        print("\nCost (Claude API, estimated — see app/llm.py PRICING_PER_MILLION_TOKENS):")
         print(f"  Baseline: ${baseline_cost:.4f} total (n={len(comparisons)})")
         print(f"  Debate:   ${debate_cost:.4f} total (n={len(comparisons)})")
         if baseline_cost > 0:

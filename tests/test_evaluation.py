@@ -1,6 +1,5 @@
 """Tests for evaluation and Ragas integration."""
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
 
 
 class TestPhase5Evaluation:
