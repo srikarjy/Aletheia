@@ -10,6 +10,13 @@ pinned: false
 
 # Aletheia
 
+> **Reviewer quick tour**
+> - LLM gateway (forced tool use, truncation handling, per-model cost table): [`app/llm.py`](app/llm.py)
+> - Per-run budgets on calls, tokens, dollars and seconds: [`app/budget.py`](app/budget.py)
+> - Prompt-injection guardrails on user input and retrieved evidence: [`app/guardrails.py`](app/guardrails.py)
+> - Eval harness, single-call baseline vs debate: [`scripts/run_phase6.py`](scripts/run_phase6.py)
+> - What the eval found, including the negative result: [Results & Limitations](#results--limitations)
+
 > *"I designed a system where AI doesn't just answer — it argues with itself, shows its work, and cites its sources."*
 
 A multi-agent scientific reasoning system where AI agents with distinct epistemic roles debate a claim before producing a conclusion. Every piece of evidence is traced back to its exact source, version, and retrieval step.
@@ -20,7 +27,7 @@ A multi-agent scientific reasoning system where AI agents with distinct epistemi
 
 ---
 
-## Status (as of 2026-08-13)
+## Status (as of 2026-12-02)
 
 **Phases 0–6 of 7 are done, each verified against real data, real APIs, and a real database.**
 
@@ -35,6 +42,14 @@ A multi-agent scientific reasoning system where AI agents with distinct epistemi
 | 6 | Eval harness: debate vs single-model baseline, with numbers | ✅ Harness built, real n=10 run: debate **underperformed baseline on every metric at 7.4x cost** — [see Results](#results--limitations) |
 
 **New: Interactive React frontend, async job queue, batch processing, caching.**
+
+### What changed since August
+
+- **2026-09-09:** durable runtime state and the provider-neutral LLM gateway ([ADR-001](docs/ADR-001-runtime-state-and-llm-gateway.md)).
+- **2026-10-10:** JWT auth, per-user ownership, input/evidence guardrails and per-run budgets, merged via [PR #1](https://github.com/srikarjy/Aletheia/pull/1).
+- **2026-12-02:** default model migrated from `claude-sonnet-4-5` (retired on the Claude API 2026-11-30) to `claude-sonnet-5-5`. The n=10 results below were measured on the old model.
+
+The live demo is password-protected; request access to try it.
 
 ---
 
@@ -229,7 +244,7 @@ are saved in the provenance artifact for each LLM action. See
 - Python 3.12 + Poetry
 - Node.js 20+ (for frontend dev)
 - `.env` file with `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`
-- **Biolab MCP Server** — a separate, private PubMed-retrieval MCP server checked out as a sibling directory. It is not part of this repo and isn't published, so real retrieval won't work out of the box for anyone cloning Aletheia on its own. Set `MOCK_RETRIEVAL=true` to run without it (returns a small fixed set of mock papers instead of live PubMed results).
+- **Biolab MCP Server** — a separate PubMed-retrieval MCP server, published at [github.com/srikarjy/Biolab-mcp-server](https://github.com/srikarjy/Biolab-mcp-server). Clone it as a sibling directory (or point `BIOLAB_PROJECT_PATH` at it) for live retrieval. Set `MOCK_RETRIEVAL=true` to run without it (returns a small fixed set of mock papers instead of live PubMed results).
 
 ### Quick Start (Docker)
 ```bash
@@ -261,8 +276,8 @@ cd frontend && npm install && npm run dev
 OPENAI_API_KEY=sk-...
 ANTHROPIC_API_KEY=sk-ant-...
 
-# Biolab (sibling directory) — see note above; not published, so most people
-# cloning this repo should use MOCK_RETRIEVAL=true instead.
+# Biolab (sibling directory) — clone github.com/srikarjy/Biolab-mcp-server and
+# point these at it, or use MOCK_RETRIEVAL=true instead.
 BIOLAB_PROJECT_PATH=../Biolab MCP Server
 BIOLAB_DB_PATH=../Biolab MCP Server/biolab.db
 
