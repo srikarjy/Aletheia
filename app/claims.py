@@ -65,9 +65,9 @@ EVAL_CLAIMS: list[EvalClaim] = [
             "The evidence base is genuinely inconsistent across study designs, not just underpowered",
         ],
         source_citation=(
-            "Yin et al. 2024, \"The role of germline BRCA1 & BRCA2 mutations in familial "
+            "Limijadi et al. 2024, \"The role of germline BRCA1 & BRCA2 mutations in familial "
             "pancreatic cancer: A systematic review and meta-analysis\", PLOS ONE. "
-            "PMID: 38809921"
+            "DOI: 10.1371/journal.pone.0299276. PMID: 38809921"
         ),
     ),
     EvalClaim(
@@ -92,7 +92,9 @@ EVAL_CLAIMS: list[EvalClaim] = [
         source_citation=(
             "Stroehlein et al. 2021, \"Vitamin D supplementation for the treatment of "
             "COVID-19: a living systematic review\", Cochrane Database of Systematic "
-            "Reviews. PMID: 34029377"
+            "Reviews. DOI: 10.1002/14651858.CD015043. PMID: 34029377. Note: this review covers "
+            "treatment of COVID-19 and excluded prevention studies, so it does not directly "
+            "address a prevention claim (see README, Label audit)."
         ),
     ),
     EvalClaim(
@@ -249,7 +251,7 @@ EVAL_CLAIMS: list[EvalClaim] = [
         ],
         source_citation=(
             "Towheed et al. 2005, \"Glucosamine therapy for treating osteoarthritis\", "
-            "Cochrane Database of Systematic Reviews, CD002946"
+            "Cochrane Database of Systematic Reviews, CD002946.pub2"
         ),
     ),
     EvalClaim(

@@ -347,14 +347,14 @@ Each claim's `expected_verdict` is graded against a specific, cited systematic r
 
 | ID | Claim | Category | Expected | Graded against |
 |---|---|---|---|---|
-| `brca1_pancreatic` | BRCA1 mutations increase pancreatic cancer risk | Conflicting | Unresolved | Yin et al. 2024, PMID 38809921 |
+| `brca1_pancreatic` | BRCA1 mutations increase pancreatic cancer risk | Conflicting | Unresolved | Limijadi et al. 2024, PMID 38809921 |
 | `vitamin_d_covid` | Vitamin D supplementation prevents severe COVID-19 | Conflicting | Unresolved | Stroehlein et al. 2021 (Cochrane), PMID 34029377 |
 | `aspirin_primary_prevention` | Low-dose aspirin reduces all-cause mortality in healthy older adults | Ground Truth | Refuted | Guirguis-Blake et al. 2016 (USPSTF), PMID 27064410 |
 | `omega3_cardiovascular` | Omega-3 supplementation reduces major adverse cardiovascular events | Conflicting | Unresolved | Abdelhamid et al. 2020 (Cochrane CD003177.pub5) |
 | `hormone_replacement_therapy` | Menopausal hormone therapy reduces all-cause mortality in women under 60 | Conflicting | Supported | Boardman et al. 2015 (Cochrane CD002229.pub4) |
 | `vitamin_c_common_cold` | Vitamin C supplementation prevents the common cold | Ground Truth | Refuted | Hemilä & Chalker 2013 (Cochrane CD000980.pub4) |
 | `antioxidant_supplements_mortality` | Antioxidant supplements reduce all-cause mortality | Ground Truth | Refuted | Bjelakovic et al. 2012 (Cochrane CD007176.pub2) |
-| `glucosamine_osteoarthritis` | Glucosamine reduces pain in osteoarthritis | Conflicting | Unresolved | Towheed et al. 2005 (Cochrane CD002946) |
+| `glucosamine_osteoarthritis` | Glucosamine reduces pain in osteoarthritis | Conflicting | Unresolved | Towheed et al. 2005 (Cochrane CD002946.pub2) |
 | `probiotics_pediatric_aad` | Probiotics prevent antibiotic-associated diarrhea in children | Ground Truth | Supported | Guo, Goldenberg et al. 2019 (Cochrane CD004827.pub5) |
 | `statins_primary_prevention` | Statins reduce all-cause mortality in primary prevention of CVD | Ground Truth | Supported | Taylor et al. 2013 (Cochrane CD004816.pub5) |
 
@@ -363,6 +363,21 @@ Run eval:
 PYTHONPATH=. poetry run python scripts/run_phase5.py
 PYTHONPATH=. poetry run python scripts/run_phase6.py
 ```
+
+### Label audit
+
+The citations in `app/claims.py` were checked against PubMed and Crossref on 2026-12-02. Author, DOI and version metadata was corrected. No `expected_verdict` label and no claim was changed.
+
+| Claim | Finding | Action |
+|---|---|---|
+| `brca1_pancreatic` | PMID 38809921 is Limijadi EKS et al., PLoS One 2024 (doi 10.1371/journal.pone.0299276), not "Yin". | Author and DOI corrected. |
+| `vitamin_d_covid` | PMID 34029377 (Stroehlein, Cochrane CD015043) reviews vitamin D for the *treatment* of COVID-19 and excluded studies of preventive effects. The claim is about prevention, so the citation does not address it. | DOI added, scope noted. Label unchanged. |
+| `glucosamine_osteoarthritis` | `CD002946` is the original 2000 version. Towheed 2005 is `CD002946.pub2`. | Version corrected. |
+| `omega3_cardiovascular` | Citation is correct (CD003177.pub5), but the review reports high-certainty evidence of little or no effect on cardiovascular events (RR 0.96, 95% CI 0.92 to 1.01) and on all-cause mortality. "Unresolved" sits poorly with that; "refuted" would be closer. | Label unchanged. |
+
+The other six citations matched Crossref on title, first author, year and version.
+
+**The n=10 results above were scored against the original labels.** At least the `vitamin_d_covid` and `omega3_cardiovascular` labels are questionable, so some of the 4/10 verdict mismatches may be label noise rather than model error. The run was not re-scored.
 
 ---
 
