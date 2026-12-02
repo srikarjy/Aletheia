@@ -1,3 +1,5 @@
+> Correction (2026-12-02): the debate vs single-call comparison is withdrawn; see README, Results & Limitations.
+
 # Project Status — Aletheia
 
 > A single-page snapshot: what is built and verified, what is left, and every

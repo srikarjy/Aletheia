@@ -69,3 +69,23 @@ jobs:
       # real key. The tests are unchanged and still run locally where those are installed.
       - name: Test
         run: poetry run pytest -q --deselect tests/test_evaluation.py::TestRagasIntegration
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Audit locked Python packages
+        run: |
+          pip install pip-audit
+          python -c "import tomllib; print('\n'.join({p['name']: p['name'] + '==' + p['version'] for p in tomllib.load(open('poetry.lock','rb'))['package']}.values()))" > /tmp/req.txt
+          pip-audit -r /tmp/req.txt --no-deps --disable-pip
+
+      - name: Audit web packages
+        working-directory: web
+        run: npm audit --omit=dev --audit-level=high

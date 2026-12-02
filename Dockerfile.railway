@@ -25,10 +25,14 @@ RUN mkdir -p biolab_vendor \
     && curl -fsSL "https://github.com/srikarjy/Biolab-mcp-server/archive/${BIOLAB_REF}.tar.gz" \
        | tar -xz --strip-components=1 -C biolab_vendor \
     && test -f biolab_vendor/biolab/server.py \
-    && pip install --no-cache-dir -r biolab_vendor/requirements.txt
+    && pip install --no-cache-dir -r biolab_vendor/requirements.txt \
+    && pip install --no-cache-dir 'mcp==1.30.0'  # Biolab pins a version with known advisories
 
 ENV BIOLAB_PROJECT_PATH=/app/biolab_vendor
 ENV BIOLAB_PYTHON_BIN=/usr/local/bin/python
 ENV BIOLAB_DB_PATH=/app/biolab_vendor/biolab.db
+
+RUN useradd --create-home appuser && chown -R appuser /app/biolab_vendor
+USER appuser
 
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

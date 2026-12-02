@@ -18,6 +18,7 @@ from uuid import UUID
 
 import psycopg
 
+from app.agents.no_evidence import NO_EVIDENCE_CONCLUSION, NO_EVIDENCE_RATIONALE
 from app.guardrails import screen_agent_detail
 from app.llm import call_tool, provenance_payload, _client as llm_client
 from app.prompts import SYNTHESIZER_PROMPT_TEMPLATE, prompt_hash
@@ -103,34 +104,43 @@ async def synthesizer(conn: psycopg.Connection, debate_id: UUID, claim: str) -> 
     transcript_block = _format_transcript(screened_rows)
     prompt = SYNTHESIZER_PROMPT_TEMPLATE.format(claim=claim, transcript_block=transcript_block)
 
-    result = call_tool(
-        llm_client,
-        MODEL,
-        tool_name="synthesize",
-        tool_schema=SYNTHESIZE_TOOL["input_schema"],
-        prompt=prompt,
-    )
-    bad = [i for i in result["driving_provenance_ids"] if i not in valid_ids]
-    if bad:
-        # Enforce citation integrity: one corrective retry naming the offending ids, then
-        # fail loudly rather than persist a "conclude" row that cites rows not in this debate.
-        correction = (
-            f"\n\nCORRECTION: driving_provenance_ids {bad} are not rows in this debate's "
-            f"transcript. Valid ids are {sorted(valid_ids)}. Resubmit citing only those."
-        )
+    if not any(r["source_paper_id"] for r in rows):
+        result = {
+            "conclusion": NO_EVIDENCE_CONCLUSION,
+            "verdict": "unresolved",
+            "confidence": 0.0,
+            "confidence_rationale": NO_EVIDENCE_RATIONALE,
+            "driving_provenance_ids": [],
+        }
+    else:
         result = call_tool(
             llm_client,
             MODEL,
             tool_name="synthesize",
             tool_schema=SYNTHESIZE_TOOL["input_schema"],
-            prompt=prompt + correction,
+            prompt=prompt,
         )
         bad = [i for i in result["driving_provenance_ids"] if i not in valid_ids]
         if bad:
-            raise RuntimeError(
-                f"Synthesizer cited provenance ids {bad} not present in debate {debate_id} "
-                f"after a corrective retry — refusing to persist an unauditable confidence."
+            # Enforce citation integrity: one corrective retry naming the offending ids, then
+            # fail loudly rather than persist a "conclude" row that cites rows not in this debate.
+            correction = (
+                f"\n\nCORRECTION: driving_provenance_ids {bad} are not rows in this debate's "
+                f"transcript. Valid ids are {sorted(valid_ids)}. Resubmit citing only those."
             )
+            result = call_tool(
+                llm_client,
+                MODEL,
+                tool_name="synthesize",
+                tool_schema=SYNTHESIZE_TOOL["input_schema"],
+                prompt=prompt + correction,
+            )
+            bad = [i for i in result["driving_provenance_ids"] if i not in valid_ids]
+            if bad:
+                raise RuntimeError(
+                    f"Synthesizer cited provenance ids {bad} not present in debate {debate_id} "
+                    f"after a corrective retry — refusing to persist an unauditable confidence."
+                )
 
     with conn.cursor() as cur:
         if tripped_rules:

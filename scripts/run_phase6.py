@@ -28,8 +28,9 @@ from anthropic import Anthropic
 from app.claims import get_all_claims
 from app.db import connect
 from app.embeddings import embed
+from app.eval_checks import cited_paper_ids, require_real_evidence
 from app.llm import call_tool, reset_cost_tracker, _client as llm_client
-from app.mcp_client import search_pubmed
+from app.mcp_client import _get_mock_papers, search_pubmed
 from app.prompts import prompt_hash
 
 # The n=10 run in the README used claude-sonnet-4-5 (historical, retired 2026-11-30).
@@ -280,6 +281,13 @@ async def main() -> None:
             print(f"{cid}: SKIPPED (missing baseline or debate)")
             continue
 
+        mock_ids = {p["pmid"] for p in _get_mock_papers(claim_obj.claim)}
+        try:
+            require_real_evidence([s["paper_id"] for s in debate["sources"]], mock_ids)
+        except ValueError as e:
+            print(f"{cid}: SKIPPED ({e})")
+            continue
+
         # Get provenance paper IDs for this debate
         prov_paper_ids = []
         for t in debate["transcript"]:
@@ -303,8 +311,8 @@ async def main() -> None:
                 claim_obj.claim, baseline["answer"], baseline["cited_pmids"], baseline["papers"]
             )
         except Exception as e:
-            print(f"    Judge failed: {e}")
-            judge_baseline = {"overall_accuracy": 0.0, "evaluations": []}
+            print(f"    Judge failed, claim excluded: {e}")
+            continue
 
         # LLM-judge for debate (synthesizer). Abstracts are looked up from the
         # embeddings table (populated during the debate run this compares
@@ -324,12 +332,13 @@ async def main() -> None:
             )
         try:
             judge_debate = await llm_judge_citation_accuracy(
-                claim_obj.claim, debate["conclusion"], debate["driving_provenance_ids"],
+                claim_obj.claim, debate["conclusion"],
+                cited_paper_ids(debate["conclusion"], debate["driving_provenance_ids"], debate["transcript"]),
                 [{"pmid": s["paper_id"], "title": s["title"], "abstract": abstracts_by_id[s["paper_id"]]} for s in debate["sources"]]
             )
         except Exception as e:
-            print(f"    Judge failed: {e}")
-            judge_debate = {"overall_accuracy": 0.0, "evaluations": []}
+            print(f"    Judge failed, claim excluded: {e}")
+            continue
 
         comparison = {
             "claim_id": cid,

@@ -1,4 +1,6 @@
-"""Default reasoning path, resolving the conflict between README.md's
+"""Correction (2026-12-02): the debate vs single-call comparison is withdrawn; see README, Results & Limitations.
+
+Default reasoning path, resolving the conflict between README.md's
 Advocate->Skeptic->Synthesizer debate description and this project's own
 Phase 6 eval finding: run_phase6.py's real harness run (n=10, real Claude
 calls, real PubMed retrieval) found debate did NOT measurably beat a single
@@ -36,6 +38,7 @@ from uuid import UUID
 
 import psycopg
 
+from app.agents.no_evidence import NO_EVIDENCE_CONCLUSION, NO_EVIDENCE_RATIONALE
 from app.embeddings import embed
 from app.guardrails import screen_evidence
 from app.llm import call_tool, provenance_payload, _client as llm_client
@@ -355,13 +358,24 @@ async def single_call(conn: psycopg.Connection, claim: str, debate_id: UUID) -> 
     )
     valid_pmids = set(pmid_to_provenance_id)
 
-    resolution = call_tool(
-        llm_client,
-        MODEL,
-        tool_name="resolve_claim",
-        tool_schema=RESOLVE_CLAIM_TOOL["input_schema"],
-        prompt=prompt,
-    )
+    if not valid_pmids:
+        # Nothing to reason over, so no model call: it could only answer from memory.
+        resolution = {
+            "conclusion": NO_EVIDENCE_CONCLUSION,
+            "verdict": "unresolved",
+            "confidence": 0.0,
+            "confidence_rationale": NO_EVIDENCE_RATIONALE,
+            "cited_pmids": [],
+            "signal_breakdown": {key: 0.0 for key in SIGNAL_KEYS},
+        }
+    else:
+        resolution = call_tool(
+            llm_client,
+            MODEL,
+            tool_name="resolve_claim",
+            tool_schema=RESOLVE_CLAIM_TOOL["input_schema"],
+            prompt=prompt,
+        )
     bad = [p for p in resolution["cited_pmids"] if p not in valid_pmids]
     breakdown_problems = _breakdown_problems(resolution)
     if bad or breakdown_problems:

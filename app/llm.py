@@ -127,6 +127,16 @@ def reset_cost_tracker() -> dict:
 
 
 def _mock_tool_response(tool_name: str, prompt: str) -> dict:
+    """Canned response for demo mode. A resolution cites only papers that are in the prompt,
+    so it passes the same citation check as a real answer, and says that it is a placeholder."""
+    response = _canned_tool_response(tool_name, prompt)
+    if tool_name == "resolve_claim":
+        response["cited_pmids"] = [p for p in response["cited_pmids"] if p in prompt]
+        response["conclusion"] = "[Demo mode: placeholder answer, not about your claim] " + response["conclusion"]
+    return response
+
+
+def _canned_tool_response(tool_name: str, prompt: str) -> dict:
     """Generate deterministic mock tool response based on tool name and prompt hash."""
     random.seed(hash(prompt + tool_name))
     
