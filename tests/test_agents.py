@@ -1,6 +1,5 @@
 """Tests for agent functions - integration tests skipped due to complex mocking requirements."""
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import UUID
 
 TEST_DEBATE_ID = UUID("12345678-1234-5678-1234-567812345678")

@@ -9,7 +9,6 @@ Uses Ragas framework to evaluate:
 
 import asyncio
 import json
-import os
 from pathlib import Path
 from typing import Any
 
@@ -23,8 +22,6 @@ from ragas.metrics import (
 from datasets import Dataset
 
 from app.main import run_debate_pipeline
-from app.db import get_pool
-from app.agents.advocate import ADVOCATE_AGENT_ID
 
 
 def load_eval_results(eval_dir: Path) -> list[dict[str, Any]]:
@@ -54,7 +51,6 @@ async def run_ragas_evaluation():
     ]
     
     # Run debates for all claims to get fresh data
-    pool = get_pool()
     debate_results = []
     
     for claim in claims:

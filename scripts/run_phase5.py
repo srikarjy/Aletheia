@@ -8,13 +8,11 @@ Run with: PYTHONPATH=. poetry run python scripts/run_phase5.py
 
 import asyncio
 import json
-import os
 import sys
 import time
 from pathlib import Path
 from uuid import UUID
 
-import psycopg
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 

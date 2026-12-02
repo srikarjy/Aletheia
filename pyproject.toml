@@ -20,6 +20,14 @@ dependencies = [
     "cryptography (>=42.0.0)"
 ]
 
+[project.optional-dependencies]
+# pip install "aletheia[hf]" / "aletheia[otel]"; see README and docs/OBSERVABILITY.md
+hf = ["sentence-transformers (>=3.0.0,<6.0.0)"]
+otel = [
+    "opentelemetry-sdk (>=1.25.0,<2.0.0)",
+    "opentelemetry-exporter-otlp-proto-http (>=1.25.0,<2.0.0)",
+]
+
 [tool.poetry]
 packages = [{include = "app"}]
 

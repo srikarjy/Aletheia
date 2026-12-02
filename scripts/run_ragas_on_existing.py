@@ -1,7 +1,6 @@
 """Ragas evaluation for Aletheia - runs on existing Phase 5/6 eval results."""
 
 import json
-import os
 from pathlib import Path
 from typing import Any
 

@@ -23,11 +23,11 @@ async def main():
     debate_id = uuid4()
 
     advocate_result = await advocate(conn, CLAIM, debate_id)
-    print(f"--- advocate's case ---")
+    print("--- advocate's case ---")
     print(json.dumps(advocate_result["case"], indent=2))
 
     critique = await skeptic(conn, debate_id, advocate_result)
-    print(f"\n--- skeptic's critique ---")
+    print("\n--- skeptic's critique ---")
     print(json.dumps(critique, indent=2))
 
     print("\n--- full debate transcript, reconstructed from provenance, in order ---")

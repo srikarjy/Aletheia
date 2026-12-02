@@ -13,7 +13,6 @@ Run with: PYTHONPATH=. poetry run python scripts/run_phase4.py
 (env from .env must be loaded — see README)
 """
 
-import json
 import os
 import time
 

@@ -2,14 +2,12 @@
 
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from pydantic import BaseModel
-from typing import Optional
-import asyncio
 import time
 
 from app.auth import require_admin
-from app.claims import get_all_claims, EvalClaim
+from app.claims import get_all_claims
 from app.schemas import Claim
-from app.main import run_debate_pipeline, run_synthesis_pipeline, background_debate, job_store
+from app.main import run_debate_pipeline, run_synthesis_pipeline
 
 # Admin-only as a whole: a 50-claim batch is bulk LLM spend, and the eval run drives the
 # frozen multi-agent pipeline. Loosen per route once rate limits / budgets exist.

@@ -17,7 +17,6 @@ import os
 from uuid import UUID
 
 import psycopg
-from anthropic import Anthropic
 
 from app.guardrails import screen_agent_detail
 from app.llm import call_tool, provenance_payload, _client as llm_client
