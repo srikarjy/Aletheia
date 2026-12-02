@@ -19,8 +19,8 @@ Caveats, also written into every output file:
   - "accuracy" is verdict agreement with `expected_verdict`. Two of those labels are
     questioned (README, "Label audit"), so accuracy is also reported without them.
   - n=10 claims: p95 latency over 10 values is essentially the slowest claim.
-  - Citation quality is not judged by an LLM here (that would confound the model under test
-    with the judge). `citations_in_evidence` is the mechanical check only.
+  - Citation support is not judged by an LLM here (that would confound the model under test
+    with the judge); citation integrity is enforced in code inside single_call.
 """
 
 import argparse
@@ -107,9 +107,6 @@ def summarize(rows: list[dict]) -> dict:
         "errors": len(rows) - len(done),
         "accuracy": _rate(sum(1 for r in rows if r.get("correct")), len(rows)),
         "accuracy_excluding_questioned_labels": _rate(kept_correct, len(kept)),
-        "citations_in_evidence": _rate(
-            sum(1 for r in done if r["citations_in_evidence"]), len(done)
-        ),
         "cost_usd_total": round(cost, 4),
         "cost_usd_per_claim": round(cost / len(rows), 4) if rows else None,
         "latency_total_s": {"p50": r3(percentile(total_lat, 50)), "p95": r3(percentile(total_lat, 95))},
@@ -151,7 +148,9 @@ CAVEATS = [
     "in accuracy are not significant.",
     "Every model sees the same retrieved evidence (retrieved once per claim). Total latency includes "
     "retrieval for the first model only; compare the model-only latency columns.",
-    "Citation quality is not LLM-judged here; citations_in_evidence is the mechanical check only.",
+    "Citation integrity is enforced in code inside single_call (a reply citing an id outside the "
+    "retrieved evidence is retried, then fails), so it does not differ between models here; "
+    "whether a cited paper supports the claim is not judged.",
 ]
 
 
@@ -220,13 +219,9 @@ async def run_claim(spec: ModelSpec, claim, per_claim_usd: float, timings: dict)
     try:
         with budget_scope(Budget(max_usd=per_claim_usd, max_calls=6)):
             result = await sc.single_call(conn, claim.claim, uuid4())
-        papers = {str(p["pmid"]) for p in result.get("papers", [])}
-        cited = [str(c) for c in result.get("cited_pmids", [])]
         row.update(
             verdict=result["verdict"], confidence=result["confidence"],
             correct=result["verdict"] == claim.expected_verdict,
-            cited_pmids=cited,
-            citations_in_evidence=bool(cited) and all(c in papers for c in cited),
         )
     except BudgetExceeded as exc:
         row.update(error=f"budget: {exc}", correct=False)
@@ -312,7 +307,7 @@ async def main_async(args) -> int:
                 all_rows.append({
                     "model": spec.label, "claim_id": claim.id, "expected_verdict": claim.expected_verdict,
                     "error": f"skipped: total spend cap ${args.max_usd} reached", "correct": False,
-                    "latency_total_s": 0.0, "latency_llm_s": 0.0, "citations_in_evidence": False,
+                    "latency_total_s": 0.0, "latency_llm_s": 0.0,
                 })
                 continue
             row = await run_claim(spec, claim, args.per_claim_usd, timings)

@@ -202,6 +202,41 @@ def _mock_tool_response(tool_name: str, prompt: str) -> dict:
         return {}
 
 
+# Models that reject a forced tool_choice ("tool_choice: type tool and any are not supported for
+# this model"), discovered at runtime so a model rename never needs a code change.
+_NO_FORCED_TOOL_CHOICE: set[str] = set()
+
+
+def _is_forced_tool_choice_rejection(exc: Exception) -> bool:
+    text = str(exc)
+    return getattr(exc, "status_code", None) == 400 and "tool_choice" in text and "not supported" in text
+
+
+def _create_with_tool(client, model: str, max_tokens: int, tool_name: str, tool_schema: dict, prompt: str):
+    """One Anthropic request that must come back as a call to `tool_name`.
+
+    Normally forces the tool with tool_choice. For a model that rejects forcing, falls back to
+    tool_choice=auto plus an explicit instruction, and remembers the model so the rejected
+    request is paid for once. The caller still requires a tool_use block in the reply.
+    """
+    tools = [{"name": tool_name, "input_schema": tool_schema}]
+    if model not in _NO_FORCED_TOOL_CHOICE:
+        try:
+            return client.messages.create(
+                model=model, max_tokens=max_tokens, tools=tools,
+                tool_choice={"type": "tool", "name": tool_name},
+                messages=[{"role": "user", "content": prompt}],
+            )
+        except Exception as exc:
+            if not _is_forced_tool_choice_rejection(exc):
+                raise
+            _NO_FORCED_TOOL_CHOICE.add(model)
+    return client.messages.create(
+        model=model, max_tokens=max_tokens, tools=tools, tool_choice={"type": "auto"},
+        messages=[{"role": "user", "content": f"{prompt}\n\nRespond only by calling the {tool_name} tool."}],
+    )
+
+
 def call_tool(
     client: Anthropic | OpenAI | None,
     model: str,
@@ -299,13 +334,7 @@ def call_tool(
         if attempt:
             budget.check()  # a truncation retry is another paid request
         with telemetry.llm_span(LLM_PROVIDER, configured_model, _max_tokens, _tool_name) as span:
-            response = client.messages.create(
-                model=configured_model,
-                max_tokens=_max_tokens,
-                tools=[{"name": _tool_name, "input_schema": _tool_schema}],
-                tool_choice={"type": "tool", "name": _tool_name},
-                messages=[{"role": "user", "content": _prompt}],
-            )
+            response = _create_with_tool(client, configured_model, _max_tokens, _tool_name, _tool_schema, _prompt)
             telemetry.record_llm_response(
                 span,
                 response.usage.input_tokens,
@@ -328,7 +357,10 @@ def call_tool(
                 )
             _max_tokens = min(_max_tokens + MAX_TOKENS_RETRY_INCREMENT, MAX_TOKENS_LIMIT)
             continue
-        return next(block.input for block in response.content if block.type == "tool_use")
+        for block in response.content:
+            if block.type == "tool_use":
+                return block.input
+        raise RuntimeError(f"{configured_model} replied without calling the {_tool_name} tool")
 
     raise RuntimeError(
         f"Claude's {_tool_name} response still truncated at max_tokens={_max_tokens} "
