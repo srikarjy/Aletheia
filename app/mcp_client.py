@@ -11,6 +11,7 @@ import json
 import os
 from typing import Any
 
+from app import telemetry
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -316,6 +317,7 @@ def _get_mock_papers(query: str) -> list[dict[str, Any]]:
         )
 
 
+@telemetry.traced_tool("search_pubmed")
 async def search_pubmed(query: str, agent_id: str, max_results: int = 5, timeout: float = 30.0) -> dict:
     """
     Search PubMed via Biolab MCP server, or return mock data if MOCK_RETRIEVAL=true.
@@ -374,6 +376,7 @@ async def search_pubmed(query: str, agent_id: str, max_results: int = 5, timeout
     )
 
 
+@telemetry.traced_tool("search_europepmc")
 async def search_europepmc(query: str, agent_id: str, max_results: int = 5, timeout: float = 30.0) -> dict:
     """Search Europe PMC (includes preprints) via Biolab. Same grounding and
     audit-trail properties as search_pubmed. In MOCK_RETRIEVAL mode returns no
@@ -391,6 +394,7 @@ async def search_europepmc(query: str, agent_id: str, max_results: int = 5, time
     )
 
 
+@telemetry.traced_tool("search_clinicaltrials")
 async def search_clinicaltrials(query: str, agent_id: str, max_results: int = 5, timeout: float = 30.0) -> dict:
     """Search ClinicalTrials.gov via Biolab. Returns trial records (NCT id,
     status, phase) rather than abstracts. A claim with no registered trials is
@@ -408,6 +412,7 @@ async def search_clinicaltrials(query: str, agent_id: str, max_results: int = 5,
     )
 
 
+@telemetry.traced_tool("check_retractions")
 async def check_retractions(pmids: list[str], agent_id: str, timeout: float = 30.0) -> dict:
     """Check retraction / Expression-of-Concern status for PubMed papers via
     Biolab. In MOCK_RETRIEVAL mode returns no statuses -- retraction state

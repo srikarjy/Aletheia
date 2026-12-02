@@ -20,7 +20,7 @@ import threading
 from anthropic import Anthropic
 from openai import OpenAI
 
-from app import budget
+from app import budget, telemetry
 
 
 DEFAULT_MAX_TOKENS = int(os.environ.get("CLAUDE_MAX_TOKENS", "2048"))
@@ -84,13 +84,15 @@ def get_runtime_config() -> dict[str, str]:
 
 def provenance_payload(payload: dict, model: str | None = None) -> dict:
     """Decorate only persisted artifacts, keeping the public call_tool contract stable."""
-    return {
-        **payload,
-        "_runtime": {
-            "provider": "mock" if _client is None else LLM_PROVIDER,
-            "model": model or os.environ.get("ALETHEIA_MODEL", "claude-sonnet-5-5"),
-        },
+    runtime = {
+        "provider": "mock" if _client is None else LLM_PROVIDER,
+        "model": model or os.environ.get("ALETHEIA_MODEL", "claude-sonnet-5-5"),
     }
+    # Links this persisted artifact to the trace of the model call that produced it.
+    trace_id = telemetry.current_trace_id()
+    if trace_id:
+        runtime["trace_id"] = trace_id
+    return {**payload, "_runtime": runtime}
 
 
 def _record_usage(model: str, input_tokens: int, output_tokens: int) -> None:
@@ -258,13 +260,21 @@ def call_tool(
             f"{_prompt}\n\nReturn only a JSON object for `{_tool_name}` matching this "
             f"JSON Schema exactly:\n{json.dumps(_tool_schema, separators=(',', ':'))}"
         )
-        response = client.chat.completions.create(
-            model=configured_model,
-            max_tokens=_max_tokens,
-            response_format={"type": "json_object"},
-            messages=[{"role": "user", "content": schema_prompt}],
-        )
-        usage = response.usage
+        with telemetry.llm_span(LLM_PROVIDER, configured_model, _max_tokens, _tool_name) as span:
+            response = client.chat.completions.create(
+                model=configured_model,
+                max_tokens=_max_tokens,
+                response_format={"type": "json_object"},
+                messages=[{"role": "user", "content": schema_prompt}],
+            )
+            usage = response.usage
+            telemetry.record_llm_response(
+                span,
+                getattr(usage, "prompt_tokens", None) if usage else None,
+                getattr(usage, "completion_tokens", None) if usage else None,
+                response.choices[0].finish_reason,
+                getattr(response, "model", None),
+            )
         _record_usage(
             configured_model,
             getattr(usage, "prompt_tokens", 0) if usage else 0,
@@ -288,13 +298,21 @@ def call_tool(
     for attempt in range(max_attempts):
         if attempt:
             budget.check()  # a truncation retry is another paid request
-        response = client.messages.create(
-            model=configured_model,
-            max_tokens=_max_tokens,
-            tools=[{"name": _tool_name, "input_schema": _tool_schema}],
-            tool_choice={"type": "tool", "name": _tool_name},
-            messages=[{"role": "user", "content": _prompt}],
-        )
+        with telemetry.llm_span(LLM_PROVIDER, configured_model, _max_tokens, _tool_name) as span:
+            response = client.messages.create(
+                model=configured_model,
+                max_tokens=_max_tokens,
+                tools=[{"name": _tool_name, "input_schema": _tool_schema}],
+                tool_choice={"type": "tool", "name": _tool_name},
+                messages=[{"role": "user", "content": _prompt}],
+            )
+            telemetry.record_llm_response(
+                span,
+                response.usage.input_tokens,
+                response.usage.output_tokens,
+                response.stop_reason,
+                getattr(response, "model", None),
+            )
         _record_usage(configured_model, response.usage.input_tokens, response.usage.output_tokens)
         if response.stop_reason == "max_tokens":
             if not retry_on_truncation:

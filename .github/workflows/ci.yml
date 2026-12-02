@@ -51,7 +51,7 @@ jobs:
       # pytest, pytest-asyncio, httpx (FastAPI TestClient) and ruff are not declared in
       # pyproject.toml, so they are installed here.
       - name: Install test tooling
-        run: poetry run pip install "pytest>=8,<10" "pytest-asyncio>=1,<2" "httpx>=0.28,<1" "ruff==0.11.2"
+        run: poetry run pip install "pytest>=8,<10" "pytest-asyncio>=1,<2" "httpx>=0.28,<1" "ruff==0.11.2" "opentelemetry-sdk>=1.25"
 
       - name: Lint (ruff, syntax-level rules; see ruff.toml)
         run: poetry run ruff check app tests scripts
