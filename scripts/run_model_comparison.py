@@ -163,6 +163,8 @@ def prerequisite_problem(spec: ModelSpec) -> str | None:
         if not os.environ.get("ANTHROPIC_API_KEY"):
             return "ANTHROPIC_API_KEY is not set in the environment"
         return None
+    if not spec.base_url.lower().startswith(("http://", "https://")):
+        return f"base_url must be http(s): {spec.base_url}"
     try:
         urllib.request.urlopen(spec.base_url.rstrip("/") + "/models", timeout=5).read(1)
     except Exception as exc:

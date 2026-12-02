@@ -85,7 +85,7 @@ def verify(email: dict, out: dict) -> list[str]:
     po = out["po_number"]
     if po is None:
         reasons.append("no PO number stated")
-    elif not isinstance(po, str) or po.casefold() not in text.casefold():
+    elif not isinstance(po, str) or not re.search(rf"(?<!\w){re.escape(po)}(?!\w)", text, re.IGNORECASE):
         reasons.append(f"PO number {po!r} does not appear in the email")
 
     qty = out["quantity"]

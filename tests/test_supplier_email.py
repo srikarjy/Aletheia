@@ -98,3 +98,8 @@ def test_budget_stops_a_flood_and_reports_what_was_not_processed():
     results = extract.process_all(emails, budget=Budget(max_calls=1), call=charging_call)
     assert results[0]["status"] == "pending_approval"
     assert results[1]["status"] == "not_processed" and results[1]["needs_human_approval"] is True
+
+
+def test_partial_po_number_is_not_accepted_as_a_substring():
+    out = extract.process_email(EMAILS["email-1-eta-delay"], call=fake_model({**GOOD, "po_number": "450001"}))
+    assert any("does not appear" in r for r in out["reasons"]) and out["needs_human_approval"] is True
