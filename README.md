@@ -10,6 +10,8 @@ pinned: false
 
 # Aletheia
 
+[![CI](https://github.com/srikarjy/Aletheia/actions/workflows/ci.yml/badge.svg)](https://github.com/srikarjy/Aletheia/actions/workflows/ci.yml)
+
 > **Reviewer quick tour**
 > - LLM gateway (forced tool use, truncation handling, per-model cost table): [`app/llm.py`](app/llm.py)
 > - Per-run budgets on calls, tokens, dollars and seconds: [`app/budget.py`](app/budget.py)
