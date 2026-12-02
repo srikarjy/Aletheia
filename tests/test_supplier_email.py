@@ -103,3 +103,19 @@ def test_budget_stops_a_flood_and_reports_what_was_not_processed():
 def test_partial_po_number_is_not_accepted_as_a_substring():
     out = extract.process_email(EMAILS["email-1-eta-delay"], call=fake_model({**GOOD, "po_number": "450001"}))
     assert any("does not appear" in r for r in out["reasons"]) and out["needs_human_approval"] is True
+
+
+def test_non_object_model_reply_is_a_proposal_for_review_not_a_crash():
+    out = extract.process_email(EMAILS["email-1-eta-delay"], call=fake_model_raw(["not", "an", "object"]))
+    assert out["needs_human_approval"] is True and "not an object" in out["reasons"][0]
+
+
+def test_quantity_cannot_be_vouched_for_by_digits_in_a_date_or_po():
+    # 12 appears in "2026-03-12"-style dates and 4500012345 only as digits inside other tokens
+    email = dict(EMAILS["email-1-eta-delay"], body="PO 4500012345 will arrive on 2026-03-12.")
+    out = extract.process_email(email, call=fake_model({**GOOD, "new_eta": "2026-03-12", "quantity": 12}))
+    assert any("quantity 12" in r for r in out["reasons"])
+
+
+def fake_model_raw(value):
+    return lambda *a, **k: value

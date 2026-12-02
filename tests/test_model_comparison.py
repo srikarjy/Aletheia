@@ -64,13 +64,15 @@ def test_summary_of_nothing_is_empty_not_invented():
 
 
 def test_anthropic_model_is_skipped_without_a_key(monkeypatch):
+    monkeypatch.delenv("MOCK_LLM", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     assert "ANTHROPIC_API_KEY" in rmc.prerequisite_problem(rmc.ModelSpec("anthropic", "x"))
     monkeypatch.setenv("ANTHROPIC_API_KEY", "set")
     assert rmc.prerequisite_problem(rmc.ModelSpec("anthropic", "x")) is None
 
 
-def test_unreachable_endpoint_is_skipped():
+def test_unreachable_endpoint_is_skipped(monkeypatch):
+    monkeypatch.delenv("MOCK_LLM", raising=False)
     spec = rmc.ModelSpec("openai_compatible", "m", "http://127.0.0.1:1/v1")
     assert "not reachable" in rmc.prerequisite_problem(spec)
 
@@ -118,3 +120,14 @@ async def test_retrieval_is_shared_across_models(monkeypatch):
     assert "annotated" not in second[0][0]     # and the cache was not polluted
     sc.call_tool()
     assert timings["llm"] >= 0.0
+
+
+def test_mock_llm_blocks_every_model(monkeypatch):
+    monkeypatch.setenv("MOCK_LLM", "true")
+    assert "MOCK_LLM" in rmc.prerequisite_problem(rmc.ModelSpec("anthropic", "x"))
+
+
+def test_same_model_on_two_endpoints_has_distinct_labels():
+    a = rmc.ModelSpec("openai_compatible", "m", "http://a/v1")
+    b = rmc.ModelSpec("openai_compatible", "m", "http://b/v1")
+    assert a.label != b.label

@@ -52,7 +52,7 @@ class ModelSpec:
 
     @property
     def label(self) -> str:
-        return f"{self.provider}:{self.model}"
+        return f"{self.provider}:{self.model}" + (f"@{self.base_url}" if self.base_url else "")
 
 
 def parse_model_spec(spec: str) -> ModelSpec:
@@ -159,6 +159,8 @@ CAVEATS = [
 
 def prerequisite_problem(spec: ModelSpec) -> str | None:
     """Why this model cannot run right now, or None."""
+    if os.environ.get("MOCK_LLM", "").lower() == "true":
+        return "MOCK_LLM=true would replace every model with canned output"
     if spec.provider == "anthropic":
         if not os.environ.get("ANTHROPIC_API_KEY"):
             return "ANTHROPIC_API_KEY is not set in the environment"
@@ -218,12 +220,13 @@ async def run_claim(spec: ModelSpec, claim, per_claim_usd: float, timings: dict)
     try:
         with budget_scope(Budget(max_usd=per_claim_usd, max_calls=6)):
             result = await sc.single_call(conn, claim.claim, uuid4())
-        papers = {p["pmid"] for p in result.get("papers", [])}
+        papers = {str(p["pmid"]) for p in result.get("papers", [])}
         cited = [str(c) for c in result.get("cited_pmids", [])]
         row.update(
             verdict=result["verdict"], confidence=result["confidence"],
             correct=result["verdict"] == claim.expected_verdict,
-            cited_pmids=cited, citations_in_evidence=all(c in papers for c in cited),
+            cited_pmids=cited,
+            citations_in_evidence=bool(cited) and all(c in papers for c in cited),
         )
     except BudgetExceeded as exc:
         row.update(error=f"budget: {exc}", correct=False)

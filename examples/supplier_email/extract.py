@@ -70,6 +70,10 @@ def build_prompt(email: dict) -> str:
 
 
 def _numbers_in(text: str) -> set[int]:
+    """Integers an email states as quantities: ISO dates and long identifiers (PO numbers)
+    are removed first so their digits cannot vouch for a quantity."""
+    text = re.sub(r"\d{4}-\d{2}-\d{2}", " ", text)
+    text = re.sub(r"\d{7,}", " ", text)
     return {int(m.replace(",", "")) for m in re.findall(r"\d[\d,]*", text) if m.replace(",", "").isdigit()}
 
 
@@ -133,6 +137,9 @@ def process_email(email: dict, *, call=llm.call_tool, client=None, model: str | 
         model or os.environ.get("ALETHEIA_MODEL", DEFAULT_MODEL),
         512, tool_name=TOOL_NAME, tool_schema=TOOL_SCHEMA, prompt=build_prompt(email),
     )
+    if not isinstance(out, dict):
+        proposal["reasons"].append(f"model output is not an object ({type(out).__name__})")
+        return proposal
     reasons = verify(email, out)
     proposal["proposed"] = {k: out.get(k) for k in TOOL_SCHEMA["required"]}
     proposal["reasons"] = reasons
