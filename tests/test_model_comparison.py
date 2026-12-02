@@ -31,10 +31,10 @@ def test_percentile_interpolates():
     assert rmc.percentile([], 50) is None
 
 
-def _row(claim_id, correct, cost=0.01, total=2.0, llm=1.0, error=None, in_evidence=True):
+def _row(claim_id, correct, cost=0.01, total=2.0, llm=1.0, error=None):
     row = {
         "model": "m", "claim_id": claim_id, "correct": correct, "cost_usd": cost,
-        "latency_total_s": total, "latency_llm_s": llm, "citations_in_evidence": in_evidence,
+        "latency_total_s": total, "latency_llm_s": llm,
         "input_tokens": 100, "output_tokens": 50,
     }
     if error:

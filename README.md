@@ -271,11 +271,18 @@ poetry run python scripts/run_model_comparison.py \
 poetry run python scripts/run_model_comparison.py --dry-run     # plan only, calls nothing
 ```
 
-Status: the harness and its pure logic (spec parsing, percentiles, summaries, skip rules)
-are unit-tested, but **no comparison results are published**. The one live attempt
-failed before reaching any model (retrieval could not start because Biolab's port was
-taken; a second attempt with a free port hung in retrieval and was stopped), so there are
-no numbers to report. The n=10 numbers above remain the only measured results.
+One live run (2026-12-02, n=10, single run per model, $0.19 total; details and caveats in
+[results/model_comparison/](results/model_comparison/README.md)):
+
+| Model | Verdict matches label | $/claim | Model-only p50 latency |
+|---|---|---|---|
+| claude-sonnet-5-5 | 5/10 | $0.0176 | 5.2 s |
+| claude-haiku-5-5 | 3/10 | $0.0010 | 4.2 s |
+| qwen3 4B (Ollama, local) | 4/10, 2 errors (context limit) | unpriced | 102 s |
+
+At n=10 the accuracy gaps are within noise; the cost gap (about 17x) and the latency
+ordering are the usable findings. This is verdict agreement with `expected_verdict`, a
+different measure from the citation-accuracy numbers above.
 
 ### Example: supplier-email automation
 
