@@ -1,4 +1,7 @@
-# Phase 6, n=10 run (2026-08-10)
+# Phase 6, n=10 run (2026-08-10): WITHDRAWN
+
+**Do not cite these figures.** The debate arm included mock fixture papers in 7 of 10 claims, reused
+transcripts from earlier runs, and passed database row ids to the citation judge.
 
 Raw output of `scripts/run_phase6.py` for the run reported in the top-level README
 ("Results & Limitations"). Copied unmodified from the gitignored `eval_results/` directory.

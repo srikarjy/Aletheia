@@ -11,7 +11,7 @@ import json
 import sys
 import time
 from pathlib import Path
-from uuid import UUID
+from uuid import uuid4
 
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -26,7 +26,7 @@ from app.llm import reset_cost_tracker
 
 async def run_single_debate(claim: str, claim_id: str) -> dict:
     """Run one complete debate for a claim, returning structured results."""
-    debate_id = UUID(int=int.from_bytes(claim_id.encode()[:16], "big"))
+    debate_id = uuid4()  # fresh per run, so transcripts never accumulate
     conn = connect()
     try:
         advocate_result = await advocate(conn, claim, debate_id)

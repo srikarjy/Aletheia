@@ -17,15 +17,20 @@ pinned: false
 > - Per-run budgets on calls, tokens, dollars and seconds: [`app/budget.py`](app/budget.py)
 > - Prompt-injection guardrails on user input and retrieved evidence: [`app/guardrails.py`](app/guardrails.py)
 > - Eval harness, single-call baseline vs debate: [`scripts/run_phase6.py`](scripts/run_phase6.py)
-> - What the eval found, including the negative result: [Results & Limitations](#results--limitations)
+> - What the eval found, including a withdrawn comparison: [Results & Limitations](#results--limitations)
 
-> *"I designed a system where AI doesn't just answer — it argues with itself, shows its work, and cites its sources."*
+Check a scientific claim against retrieved literature, with every cited source traceable to the retrieval step that produced it.
+
+> **Correction (2026-12-02): the debate vs. single-call comparison is withdrawn.** The debate arm of the
+> n=10 run was contaminated: 7 of 10 claims included mock fixture papers, transcripts accumulated across
+> earlier runs, and the citation judge was given database row ids instead of paper ids. The accuracy
+> figures below do not show which design is better. The harness is fixed; it has not been rerun.
 
 A multi-agent scientific reasoning system where AI agents with distinct epistemic roles debate a claim before producing a conclusion. Every piece of evidence is traced back to its exact source, version, and retrieval step.
 
 **This is a research prototype, not a medical or clinical decision-making tool.** Outputs are LLM-generated reasoning over retrieved abstracts and are not validated for accuracy — see [Results & Limitations](#results--limitations) below before drawing any conclusion from its output about an actual health claim.
 
-**Live demo:** [srikarjy025-aletheia.hf.space](https://srikarjy025-aletheia.hf.space) (password-protected — request access). Real Claude reasoning (default model `claude-sonnet-5-5`) against real, live PubMed retrieval via the bundled Biolab MCP server, with a real bundled Postgres+pgvector store.
+**Live demo:** currently offline. Run it locally with the steps under [Local Development](#local-development).
 
 ---
 
@@ -41,7 +46,7 @@ A multi-agent scientific reasoning system where AI agents with distinct epistemi
 | 3 | Skeptic agent, real challenges against real evidence | ✅ Done 2026-07-13 |
 | 4 | Synthesizer, rubric-anchored confidence, real `/debate` endpoint | ✅ Done 2026-07-14 |
 | 5 | Scale to a curated eval set with zero manual intervention | ✅ Done 2026-07-15 (expanded to 10 externally-cited claims 2026-08-10) |
-| 6 | Eval harness: debate vs single-model baseline, with numbers | ✅ Harness built, real n=10 run: debate **underperformed baseline on every metric at 7.4x cost** — [see Results](#results--limitations) |
+| 6 | Eval harness: debate vs single-model baseline, with numbers | ✅ Harness built, n=10 comparison **withdrawn** (see correction) — [see Results](#results--limitations) |
 
 **New: Next.js frontend with an auth proxy, async job queue, batch processing, caching.**
 
@@ -51,13 +56,11 @@ A multi-agent scientific reasoning system where AI agents with distinct epistemi
 - **2026-10-10:** JWT auth, per-user ownership, input/evidence guardrails and per-run budgets, merged via [PR #1](https://github.com/srikarjy/Aletheia/pull/1).
 - **2026-12-02:** default model migrated from `claude-sonnet-4-5` (retired on the Claude API 2026-11-30) to `claude-sonnet-5-5`. The n=10 results below were measured on the old model.
 
-The live demo is password-protected; request access to try it.
-
 ---
 
 ## Default reasoning path (updated 2026-08-11)
 
-`POST /debate` now runs **single_call** — real grounded retrieval followed by one rubric-anchored Claude call — not the three-agent Advocate→Skeptic→Synthesizer pipeline described below. This isn't a walk-back of the multi-agent idea; it's the project's own Phase 6 finding, acted on: the eval harness's real n=10 run found debate **underperformed the single-call baseline on every metric measured, at 7.4x the cost** (see [Results & Limitations](#results--limitations)). Defaulting to three sequential LLM calls that measurably score worse than one, at 7x the price, isn't defensible — so it stopped being the default.
+`POST /debate` runs **single_call**: grounded retrieval followed by one rubric-anchored model call. It is the default because it is cheaper and simpler (one call instead of three). The comparison that originally motivated the switch has been withdrawn (see [Results & Limitations](#results--limitations)), so whether debate improves accuracy is an open question.
 
 The debate pipeline is not deleted. It's still real, still tested, and still reachable at `POST /debate/multi-agent` and via `/batch/eval/run` — because it's the eval harness's subject, and the comparison only means something if it keeps running under the same conditions it was measured under. What single_call kept from it, because these earned their keep independent of the three-agent structure: grounded retrieval with a provenance row per paper, rubric-anchored confidence (the same rubric v1, unchanged), and code-enforced citation integrity (a hallucinated or out-of-evidence citation is rejected and retried once, then fails loudly rather than getting silently accepted). See `app/agents/single_call.py`'s module docstring for the full reasoning.
 
@@ -129,7 +132,7 @@ User types a scientific claim
 ## Why Every Decision Exists
 
 ### Multi-agent loop, not a single model with better prompting — status: not confirmed
-This was the original thesis, and the argument still holds in principle: agent separation forces each step to produce a traceable artifact, rather than collapsing five cognitive operations into one opaque forward pass. But it's a claim that has to earn itself against measurement, not just argument, and Phase 6's real eval (n=10, real Claude calls, real PubMed retrieval) found debate underperformed a single well-prompted call on every metric measured, at 7.4x the cost. That's why `/debate` defaults to single_call now (see [Default reasoning path](#default-reasoning-path-updated-2026-08-11)) rather than this pipeline. The debate pipeline stays, at `/debate/multi-agent`, as the eval harness's subject — the question this section poses is still open, not answered no, and the harness is how it gets re-tested rather than re-argued.
+Agent separation forces each step to produce a traceable artifact. Whether it also improves accuracy has not been established: the first comparison was contaminated and withdrawn. The debate pipeline stays at `/debate/multi-agent` so it can be re-tested.
 
 ### Custom agent loop, not LangChain
 Provenance tracing is the core product. LangChain hides agent decisions inside abstractions you don't control. A custom loop gives you the exact artifact at every step — which is what you need to write lineage you can query later.
@@ -153,25 +156,18 @@ The thesis of Aletheia is that debate reduces unsupported claims vs a single-mod
 
 ## Results & Limitations
 
-**Most recent real run (n=10):** the eval harness (`scripts/run_phase6.py`) was run end-to-end against real `claude-sonnet-4-5` calls (historical: retired on the Claude API 2026-11-30, so this exact run is no longer reproducible with that model ID) and real PubMed retrieval via Biolab MCP, across all 10 externally-cited claims. Raw per-claim output: [`results/phase6_n10/`](results/phase6_n10/).
+> **Correction (2026-12-02): the debate vs. single-call comparison is withdrawn.** The debate arm of the
+> n=10 run was contaminated: 7 of 10 claims included mock fixture papers, transcripts accumulated across
+> earlier runs, and the citation judge was given database row ids instead of paper ids. The accuracy
+> figures below do not show which design is better. The harness is fixed; it has not been rerun.
 
-| Metric | Baseline (single-shot) | Debate (advocate→skeptic→synthesizer) | Delta |
-|---|---|---|---|
-| Citation accuracy (LLM-judge) | 0.86 | 0.42 | **−0.45** |
-| Mechanical unsupported-claim rate | 0% | 10% | **+10pp, debate worse** |
-| Verdict matched expected label | — | 4 / 10 | — |
-| Cost per claim (real, measured) | $0.014 avg | $0.106 avg | **debate costs 7.4x baseline** |
+The first n=10 run is kept in [`results/phase6_n10/`](results/phase6_n10/) for the record. Do not cite its accuracy or cost figures.
 
-**At n=10, the debate architecture underperformed the single-model baseline on every metric measured, at roughly 7x the cost.** This is a stronger, more decisive negative result than an earlier n=5 partial run suggested (that run showed a smaller citation-accuracy gap and no signal on unsupported claims — both reversed and widened once the full claim set ran). The eval harness exists to answer this question honestly, including when the answer gets *more* unfavorable as the sample grows, not just when it's inconclusive.
-
-**Reading this result — what it does and doesn't show:**
-- **The 10 `expected_verdict` labels are now externally cited** (real Cochrane/systematic-review DOIs or PMIDs — see the table below and `app/claims.py`), not self-graded, so the ground truth here is independently checkable. This wasn't just a formality: sourcing the citations caught two mislabeled verdicts in the original 5-claim set before this run.
-- **n=10 is still a pilot for a debate-architecture claim**, though it's now enough to see a consistent, cost-quantified direction rather than a coin-flip-sized signal. A claim like "debate improves citation accuracy" would need a larger, ideally pre-registered eval to generalize from; "debate cost 7.4x more and scored lower on every measured metric in this n=10 run" is what's actually supported.
-- **Retrieval is still abstract-only.** Neither pipeline sees full text, structured effect sizes, or study-design metadata (RCT vs. cohort vs. case series) as anything other than free text inside the abstract — a materially weaker evidence base than a real systematic review would use.
-- **Confidence scores are still LLM self-reported against a written rubric, not calibrated** against outcomes (no Brier score, no calibration curve — the module docstring already flags this as an open item, gated on having enough claims per confidence bin).
-- **One real bug surfaced by this run**: `aspirin_primary_prevention`'s debate arm tripped the mechanical unsupported-claim check (the only such case in either arm) — worth investigating before trusting that specific transcript's citations.
-
-**What this project actually demonstrates:** a working multi-agent architecture with real provenance tracking, a citation-integrity constraint that mechanically rejects unvalidated citations before they reach a user, and an eval harness that measured its own central thesis against externally-cited ground truth and reported a clear, unfavorable, cost-quantified result rather than a hedge. It does not currently demonstrate that debate improves evidence synthesis over a single well-prompted model — at n=10 it demonstrates the opposite, and that's the number to lead with, not around.
+**Limitations that apply to any rerun:**
+- n=10 is a pilot.
+- Retrieval is abstract-only: no full text or structured study-design data.
+- Confidence scores are model self-reports against a rubric, not calibrated.
+- Citation support is judged by an LLM, not by a person.
 
 ---
 

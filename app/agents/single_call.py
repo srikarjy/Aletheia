@@ -1,4 +1,6 @@
-"""Default reasoning path, resolving the conflict between README.md's
+"""Correction (2026-12-02): the debate vs single-call comparison is withdrawn; see README, Results & Limitations.
+
+Default reasoning path, resolving the conflict between README.md's
 Advocate->Skeptic->Synthesizer debate description and this project's own
 Phase 6 eval finding: run_phase6.py's real harness run (n=10, real Claude
 calls, real PubMed retrieval) found debate did NOT measurably beat a single
