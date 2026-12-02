@@ -1,6 +1,6 @@
 # Aletheia API for Railway (API only: the UI is the Next.js app in web/, deployed on Vercel).
 # Postgres is external (Neon); set DATABASE_URL, OPENAI_API_KEY and AUTH_JWT_PUBLIC_KEY as
-# Railway variables. Railway injects PORT.
+# Railway variables (plus LLM_* for the model provider). Railway injects PORT.
 FROM python:3.12-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -17,14 +17,15 @@ COPY app/ ./app/
 COPY db/ ./db/
 COPY scripts/ ./scripts/
 
-# Bundled Biolab MCP server (real PubMed retrieval). biolab_vendor/ is gitignored on
-# purpose, so it only exists when you upload from your machine with `railway up`; the
-# CLI can silently skip ignored files (see the Dockerfile.hf note). Fail the build here
-# instead of deploying an API whose every retrieval call crashes.
-COPY biolab_vendor/ ./biolab_vendor/
-RUN test -f biolab_vendor/biolab/server.py \
-    || (echo "biolab_vendor is empty: stage it with scripts/deploy_hf_space.sh steps first" >&2; exit 1)
-RUN if [ -f biolab_vendor/requirements.txt ]; then pip install --no-cache-dir -r biolab_vendor/requirements.txt; fi
+# Biolab MCP server (real PubMed retrieval), fetched at build time from a pinned commit of
+# the public repo so the image builds from a plain git deploy with no local upload.
+# Bump BIOLAB_REF to pick up Biolab changes.
+ARG BIOLAB_REF=8b55e4d66fb2f3a7be1c83605ea77daae081b916
+RUN mkdir -p biolab_vendor \
+    && curl -fsSL "https://github.com/srikarjy/Biolab-mcp-server/archive/${BIOLAB_REF}.tar.gz" \
+       | tar -xz --strip-components=1 -C biolab_vendor \
+    && test -f biolab_vendor/biolab/server.py \
+    && pip install --no-cache-dir -r biolab_vendor/requirements.txt
 
 ENV BIOLAB_PROJECT_PATH=/app/biolab_vendor
 ENV BIOLAB_PYTHON_BIN=/usr/local/bin/python
