@@ -18,41 +18,7 @@ A multi-agent scientific reasoning system where AI agents with distinct epistemi
 
 **Live demo:** [srikarjy025-aletheia.hf.space](https://srikarjy025-aletheia.hf.space) (password-protected — request access). Real Claude reasoning (default model `claude-sonnet-5-5`) against real, live PubMed retrieval via the bundled Biolab MCP server, with a real bundled Postgres+pgvector store.
 
----
 
-## Status (as of 2026-12-02)
-
-**Phases 0–6 of 7 are done, each verified against real data, real APIs, and a real database.**
-
-| Phase | What it delivers | Status |
-|---|---|---|
-| 0 | Postgres+pgvector schema, FastAPI skeleton, fixture `/debate` | ✅ Done 2026-07-10 |
-| 1 | Grounded retrieval via Biolab MCP, real embeddings, persistence | ✅ Done 2026-07-13 |
-| 2 | Advocate agent, provenance on every action | ✅ Done 2026-07-13 |
-| 3 | Skeptic agent, real challenges against real evidence | ✅ Done 2026-07-13 |
-| 4 | Synthesizer, rubric-anchored confidence, real `/debate` endpoint | ✅ Done 2026-07-14 |
-| 5 | Scale to a curated eval set with zero manual intervention | ✅ Done 2026-07-15 (expanded to 10 externally-cited claims 2026-08-10) |
-| 6 | Eval harness: debate vs single-model baseline, with numbers | ✅ Harness built, real n=10 run: debate **underperformed baseline on every metric at 7.4x cost** — [see Results](#results--limitations) |
-
-**New: Next.js frontend with an auth proxy, async job queue, batch processing, caching.**
-
-### What changed since August
-
-- **2026-09-09:** durable runtime state and the provider-neutral LLM gateway ([ADR-001](docs/ADR-001-runtime-state-and-llm-gateway.md)).
-- **2026-10-10:** JWT auth, per-user ownership, input/evidence guardrails and per-run budgets, merged via [PR #1](https://github.com/srikarjy/Aletheia/pull/1).
-- **2026-12-02:** default model migrated from `claude-sonnet-4-5` (retired on the Claude API 2026-11-30) to `claude-sonnet-5-5`. The n=10 results below were measured on the old model.
-
-The live demo is password-protected; request access to try it.
-
----
-
-## Default reasoning path (updated 2026-08-11)
-
-`POST /debate` now runs **single_call** — real grounded retrieval followed by one rubric-anchored Claude call — not the three-agent Advocate→Skeptic→Synthesizer pipeline described below. This isn't a walk-back of the multi-agent idea; it's the project's own Phase 6 finding, acted on: the eval harness's real n=10 run found debate **underperformed the single-call baseline on every metric measured, at 7.4x the cost** (see [Results & Limitations](#results--limitations)). Defaulting to three sequential LLM calls that measurably score worse than one, at 7x the price, isn't defensible — so it stopped being the default.
-
-The debate pipeline is not deleted. It's still real, still tested, and still reachable at `POST /debate/multi-agent` and via `/batch/eval/run` — because it's the eval harness's subject, and the comparison only means something if it keeps running under the same conditions it was measured under. What single_call kept from it, because these earned their keep independent of the three-agent structure: grounded retrieval with a provenance row per paper, rubric-anchored confidence (the same rubric v1, unchanged), and code-enforced citation integrity (a hallucinated or out-of-evidence citation is rejected and retried once, then fails loudly rather than getting silently accepted). See `app/agents/single_call.py`'s module docstring for the full reasoning.
-
----
 
 ## The Problem
 
