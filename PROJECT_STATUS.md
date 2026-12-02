@@ -60,7 +60,7 @@ answers. See Q10 below.
 ### Phase 2 — Advocate agent (2026-07-13)
 
 `app/agents/advocate.py` retrieves evidence, writes one `retrieve` provenance
-row per paper, then calls Claude (`claude-sonnet-4-5`, forced tool use for
+row per paper, then calls Claude (`claude-sonnet-4-5` at the time, historical; default is now `claude-sonnet-5-5`; forced tool use for
 structured output) to build an evidence-based case, writing an `appraise` row
 stamped with a real prompt hash. The case was genuinely grounded: it cited 4 of
 the 5 retrieved papers with direct quotes and correctly declined to cite the

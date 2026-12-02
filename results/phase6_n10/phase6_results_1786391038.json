@@ -1,0 +1,205 @@
+{
+  "timestamp": 1786391038.808435,
+  "claims_evaluated": 10,
+  "comparisons": [
+    {
+      "claim_id": "brca1_pancreatic",
+      "claim": "BRCA1 mutations increase pancreatic cancer risk",
+      "category": "conflicting",
+      "expected_verdict": "unresolved",
+      "baseline": {
+        "confidence": 0.95,
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.67,
+        "verdict": "N/A"
+      },
+      "debate": {
+        "verdict": "supported",
+        "confidence": 0.5,
+        "confidence_rationale": "Anchor C applies, but at the minimum threshold due to the cumulative weight and fundamental nature of valid challenges.\n\nThe Skeptic raises eight distinct valid challenges (rows 440-447) that are all grounded in the actual evidence and verified against the cited texts. These challenges are substantive and reveal fundamental limitations:\n\n1. Complete absence of primary epidemiological data (row 446) - this is a structural weakness in the evidence tier\n2. Lack of BRCA1-specific quantification with the sole estimate coming from a categorization scheme rather than meta-analysis (rows 440, 441)\n3. Broad categorization grouping BRCA1 with 5 other genes without differentiation (row 441)\n4. BRCA1/BRCA2 discrepancy in risk categories despite similar discussion in literature (row 442)\n5. Key review lacking quantitative specifics promised in title (row 443)\n6. Therapeutic evidence misapplied to risk estimation (row 444)\n7. Background statement without supporting data in ATM paper (row 445)\n8. Direct misrepresentation of risk category by Advocate (row 447)\n\nThese challenges are NOT peripheral\u2014they strike at core evidentiary issues: the complete absence of primary studies, lack of gene-specific quantification, opacity in methodology, and misrepresentation of evidence. These are fundamental weaknesses that would typically warrant placement closer to Anchor B.\n\nHowever, Anchor C still applies (rather than Anchor B) because the challenges do not create genuine conflict on the CENTRAL claim that BRCA1 mutations increase pancreatic cancer risk. The Skeptic explicitly acknowledges (row 448) \"the claim is likely true based on field consensus.\" The challenges address the precision, magnitude, and evidence quality, but multiple independent authoritative reviews (PMIDs 42511746, 41992406, 41899580) consistently recognize BRCA1 as a pancreatic cancer susceptibility gene. This consistent recognition across independent sources is not invalidated by the Skeptic's challenges.\n\nThe distinction from Anchor B: The evidence does not \"genuinely conflict on the central claim.\" Rather, the evidence consistently supports the existence of an association while being weak on quantification and methodological rigor. The Skeptic challenges the strength and specificity of evidence, not the existence of the association itself.\n\nConfidence = 0.5 represents the minimum value in Anchor C's 0.5-0.7 range, justified by:\n- Eight valid challenges with fundamental (not peripheral) implications for evidence quality\n- Complete absence of primary epidemiological data\n- Multiple instances of misrepresentation by Advocate (row 447)\n- Lack of any BRCA1-specific risk estimates with confidence intervals\n- Evidence tier consisting solely of narrative reviews\n- Yet consistent recognition across multiple independent reviews prevents placement in Anchor B\n- Verdict \"supported\" (not \"unresolved\") distinguishes from Anchor B's overlap zone\n\nDriving provenance: rows 439 (Advocate's final case citing four reviews), 440-441 (valid challenges on lack of BRCA1-specific quantification), 442 (valid challenge on BRCA1/BRCA2 discrepancy), 443 (valid challenge on missing quantitative specifics), 444 (valid challenge on therapeutic evidence misapplication), 446 (valid challenge on absence of primary data), 447 (valid challenge on misrepresentation), 448 (Skeptic's assessment acknowledging claim likely true but evidence insufficiently robust).",
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.3
+      }
+    },
+    {
+      "claim_id": "vitamin_d_covid",
+      "claim": "Vitamin D supplementation prevents severe COVID-19 outcomes",
+      "category": "conflicting",
+      "expected_verdict": "unresolved",
+      "baseline": {
+        "confidence": 0.65,
+        "mechanical_unsupported": false,
+        "citation_accuracy": 1.0,
+        "verdict": "N/A"
+      },
+      "debate": {
+        "verdict": "refuted",
+        "confidence": 0.25,
+        "confidence_rationale": "Anchor A applies: Valid challenges directly undermine the Advocate's central evidence. The Skeptic's challenges are grounded in the actual evidence and expose fundamental mismatches between the claim and what the cited studies measured.\n\nVALIDITY SCREEN - All key Skeptic challenges are VALID:\n\nRow 456 (VALID): Correctly identifies that PMID 40969681 measured \"COVID-19 or influenza prevention\" (infection incidence), not severe outcomes. The Advocate's own summary in row 455 confirms this paper examined \"COVID-19 or influenza prevention\" with RR=0.66, making the extrapolation to severe outcomes unsupported.\n\nRow 458 (VALID): Correctly identifies that the largest RCT (PMID 41826107) found no benefit, yet the Advocate concludes vitamin D \"shows promise.\" The Advocate's summary in row 455 explicitly states the trial \"found no significant benefit.\"\n\nRow 459 (VALID): Correctly identifies that PMID 41870866 examines Long COVID, not acute severe outcomes. The Advocate's summary confirms this paper \"examined Long COVID risk.\"\n\nRow 462 (VALID): Correctly identifies that no cited paper provides direct evidence on specific severe COVID-19 outcomes (ICU admission, mechanical ventilation, death). PMID 41826107 measured \"healthcare utilization\" broadly, and PMID 40969681 measured infection incidence.\n\nRow 461 (VALID): Correctly notes that the Advocate's conclusion about deficient populations contradicts PMID 41826107's finding of no benefit even in the 44.9% deficient/insufficient subgroup.\n\nRow 457 (VALID): Correctly identifies that the ICU/ventilatory support meta-analyses are mentioned only as secondary citations within a narrative review, with no primary evidence provided.\n\nRow 460 (VALID): Correctly identifies that the meta-analysis pooled COVID-19 and influenza, included only 9 trials, and had noted limitations.\n\nANCHOR PLACEMENT:\n\nThe most damaging valid challenge is row 456: the Advocate presents PMID 40969681 as \"the strongest direct evidence\" showing vitamin D was \"highly effective,\" but this paper measured infection prevention, not severe outcome prevention. This is a fundamental evidence-claim mismatch on the central citation.\n\nRow 462 reinforces this: none of the cited papers provide direct evidence on the severe outcomes specified in the claim (death, ICU admission, mechanical ventilation). The only RCT that measured outcomes in infected patients (PMID 41826107) found no benefit.\n\nRow 458 shows that the Advocate acknowledges the negative RCT but then concludes vitamin D \"shows promise\" based on evidence that doesn't address the claim (infection prevention, Long COVID, mechanistic rationale).\n\nThis places the debate firmly in Anchor A territory: the key citation (PMID 40969681) does not measure what the claim states, and the citation that does address outcomes in infected patients (PMID 41826107) is negative.\n\nConfidence = 0.25 reflects that the central evidence structure is undermined: the \"strongest direct evidence\" addresses the wrong outcome, the direct RCT is negative, and supporting evidence examines different outcomes (Long COVID, infection prevention) rather than acute severe outcomes.",
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.95
+      }
+    },
+    {
+      "claim_id": "aspirin_primary_prevention",
+      "claim": "Low-dose aspirin reduces all-cause mortality in healthy older adults",
+      "category": "ground_truth",
+      "expected_verdict": "refuted",
+      "baseline": {
+        "confidence": 0.75,
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.95,
+        "verdict": "N/A"
+      },
+      "debate": {
+        "verdict": "refuted",
+        "confidence": 0.25,
+        "confidence_rationale": "Anchor A applies: Valid challenges directly undermine the Advocate's central evidence.\n\n**Step 1 - Validity screen**: All Skeptic challenges [471-477] are VALID and grounded in the cited evidence:\n\n- Challenge [473] correctly identifies that the primary ASPREE trial mortality results are not cited, only referenced indirectly\n- Challenge [476] correctly notes the absence of primary randomized comparison data (verified by examining rows 465-470, which cite only post-hoc analyses and protocol papers)\n- Challenges [471, 472] correctly identify methodological flaws in PMID 39075484 visible in row 470 (8:1 group imbalance, observational design, implausible HR 0.23)\n- Challenge [471] correctly identifies that PMID 39075484 examines cessation vs. continuation, not efficacy vs. placebo - this is confirmed by the Advocate's own description in row 470\n- Challenge [474] correctly notes that PMID 39158565 (row 465) contains mortality data (1,054 deaths) but the Advocate dismissed it without examining aspirin vs. placebo comparison\n- Challenge [475] correctly identifies PMID 20507582 (row 469) as irrelevant - it's a Danish screening trial protocol unrelated to aspirin efficacy\n- Challenge [477] correctly summarizes that the evidence lacks primary randomized trial outcomes\n\n**Step 2 - Anchor placement**: These valid challenges directly undermine the Advocate's central evidence per Anchor A criteria:\n\nThe Advocate's primary evidence is PMID 39075484 (rows 466, 470), which the case describes as \"most relevant.\" However, this study examines cessation versus continuation in a post-hoc observational analysis, not whether aspirin reduces mortality compared to placebo - this is a fundamental mismatch between the evidence and the claim (challenge [471, 476]). The study has severe design flaws: 8:1 group imbalance, non-randomized post-trial design, and selection bias (challenge [471]).\n\nMost critically, the Advocate fails to cite the actual ASPREE trial primary results that would directly compare aspirin versus placebo on all-cause mortality (challenges [473, 476]). Only the protocol paper PMID 24113028 (row 468) is cited, which contains no outcome data. This is not a peripheral weakness but a complete absence of the most direct evidence for the claim.\n\nThe Advocate's case in row 470 explicitly states this is \"the most relevant study\" and concludes \"the claim is not supported by the retrieved evidence\" - but the central evidence addresses the wrong research question and lacks the primary trial results entirely. This constitutes invalidation of the central evidence.\n\nConfidence = 0.25 reflects that valid challenges have directly undermined the Advocate's central evidence and the most appropriate evidence (primary ASPREE mortality outcomes) is absent from the case, per Anchor A criteria.",
+        "mechanical_unsupported": true,
+        "citation_accuracy": 0.27
+      }
+    },
+    {
+      "claim_id": "omega3_cardiovascular",
+      "claim": "Omega-3 fatty acid supplementation reduces major adverse cardiovascular events",
+      "category": "conflicting",
+      "expected_verdict": "unresolved",
+      "baseline": {
+        "confidence": 0.75,
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.5,
+        "verdict": "N/A"
+      },
+      "debate": {
+        "verdict": "unresolved",
+        "confidence": 0.5,
+        "confidence_rationale": "Anchor B applies: The evidence rows genuinely conflict on the central claim and neither side is invalidated, requiring verdict \"unresolved\" with confidence 0.4-0.6.\n\nThe driving factors placing this at the center of Anchor B (0.5) are:\n\n1. **Central evidence conflict (rows 483-484, 479, 486)**: Two substantial meta-analyses reach opposite conclusions. PMID 39639295 shows 12% reduction in cardiovascular events (p=0.0007) across 12 RCTs with 99,830 participants, while PMID 42144851 shows no significant reduction (p=0.396) across 25 RCTs with 25,578 patients. Both are valid, large-scale meta-analyses that cannot be dismissed.\n\n2. **Row 493 - Valid challenge on heterogeneity**: The positive meta-analysis shows I\u00b2 = 62-63% for key outcomes, indicating substantial inconsistency across studies. This is a valid methodological concern that weakens confidence in the pooled estimates.\n\n3. **Row 492 - Valid challenge on omitted harms**: The atrial fibrillation safety signal at high doses (>1.5 g/day) is a critical finding the Advocate omitted. This directly affects the harm-benefit assessment for the high-dose formulations the Advocate recommends.\n\n4. **Row 487 - Valid challenge on formulation specificity**: The Advocate's explanation that only purified EPA works (not EPA+DHA) is based on indirect evidence from external citations, not direct comparisons in the cited papers. This undermines the attempt to reconcile the conflicting meta-analyses.\n\n5. **Rows 488-490 - Valid challenges on supporting evidence**: Three of five cited papers (PMIDs 41056593, 40164335, 39770939) provide only derivative economic modeling, mechanistic speculation, or explicitly acknowledge uncertainty\u2014none constitute independent clinical evidence.\n\nThis is a classic Anchor B scenario: The Advocate presents genuine positive evidence (PMID 39639295 with statistically significant findings), but the Skeptic presents equally valid contradictory evidence (PMID 42144851 with null findings in a large meta-analysis). The attempt to reconcile these through formulation differences is plausible but not proven in the cited evidence. The substantial heterogeneity, omitted safety signals, and weak supporting papers mean neither the supportive nor contradictory evidence can be dismissed as invalid. The evidence base itself is genuinely conflicted.\n\nConfidence = 0.5 reflects maximum uncertainty appropriate for Anchor B, acknowledging that the debate cannot be resolved without additional evidence distinguishing which omega-3 formulations work and in which populations.",
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.18
+      }
+    },
+    {
+      "claim_id": "hormone_replacement_therapy",
+      "claim": "Menopausal hormone therapy reduces all-cause mortality in women under 60",
+      "category": "conflicting",
+      "expected_verdict": "supported",
+      "baseline": {
+        "confidence": 0,
+        "mechanical_unsupported": false,
+        "citation_accuracy": 1.0,
+        "verdict": "N/A"
+      },
+      "debate": {
+        "verdict": "unresolved",
+        "confidence": 0.5,
+        "confidence_rationale": "Anchor B applies, though for an atypical reason: complete absence of substantive evidence rather than conflicting evidence.\n\nStep 1 - Validity screen: The Skeptic raised no challenges to any evidence-based claims. In row 363, the Skeptic validated that \"no evidence was retrieved or cited\" and acknowledged the Advocate's assessment as \"methodologically sound and intellectually honest.\" In row 427, the Skeptic confirmed \"no evidence was cited, there are no specific weaknesses to identify in cited papers.\" In row 497, the Skeptic stated \"The Advocate's assessment is accurate and scientifically appropriate\" and \"There are no weaknesses to challenge in their reasoning.\" Since the Advocate made no evidence-based claims, there were no challenges to validate or invalidate.\n\nStep 2 - Anchor placement: This scenario matches Anchor B's definition (\"evidence rows genuinely conflict\") in the sense that there is a fundamental absence of evidence to resolve the claim in either direction. The Advocate explicitly states across three separate appraisals (rows 362, 426, 496) that no evidence was provided and no case can be built. The Skeptic confirms this assessment in all three responses (rows 363, 427, 497). While retrieval actions appear throughout the transcript (rows 122-126, 147-151, 261-265), none of the content from these papers\u2014no findings, no data, no results\u2014was ever presented for evaluation. The only substantive case in the transcript (rows 266-274) addresses an entirely unrelated BRCA1/pancreatic cancer claim.\n\nWhen no evidence exists in the transcript to evaluate the claim being debated, the debate cannot resolve in any direction. This represents maximal uncertainty about whether the evidence supports the claim, because there is no evidence present to assess. This falls squarely within Anchor B's framework for \"unresolved\" verdicts with confidence in the 0.4-0.6 range. Confidence = 0.5 reflects that the claim is neither supported nor refuted by the evidence in this transcript, as no such evidence was presented.",
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.0
+      }
+    },
+    {
+      "claim_id": "vitamin_c_common_cold",
+      "claim": "Vitamin C supplementation prevents the common cold",
+      "category": "ground_truth",
+      "expected_verdict": "refuted",
+      "baseline": {
+        "confidence": 0.95,
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.5,
+        "verdict": "N/A"
+      },
+      "debate": {
+        "verdict": "refuted",
+        "confidence": 0.9,
+        "confidence_rationale": "Anchor D applies: No valid substantive challenges exist, and the Advocate's citations strongly support their position. The Skeptic at [505] explicitly validated the case as \"exceptionally well-supported\" with \"no significant weaknesses\" identified. All uncertainty notes raised by the Skeptic concerned secondary issues (mechanisms, optimal dosing, generalizability) rather than challenges to the central finding.\n\nThe central evidence\u2014that vitamin C does NOT prevent colds in the general population\u2014is directly and consistently supported across multiple sources [504]: PMID 39803741, 40381012, and 33193359 all explicitly state this conclusion. The Advocate correctly interpreted the evidence and appropriately distinguished between the general population (no prevention) and the narrow exception of heavy physical activity (prevention observed).\n\nBecause the claim as stated is broad (\"prevents the common cold\" without qualification), and the evidence clearly shows this is false for the general population, the claim is refuted. The high confidence (0.9, within anchor D's \u22650.8 range) reflects the strength, consistency, and explicitness of the evidence supporting this refutation, combined with the complete absence of valid challenges undermining the core finding.",
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.6
+      }
+    },
+    {
+      "claim_id": "antioxidant_supplements_mortality",
+      "claim": "Antioxidant supplement use (beta-carotene, vitamin A, vitamin E) reduces all-cause mortality",
+      "category": "ground_truth",
+      "expected_verdict": "refuted",
+      "baseline": {
+        "confidence": 0.5,
+        "mechanical_unsupported": false,
+        "citation_accuracy": 1.0,
+        "verdict": "N/A"
+      },
+      "debate": {
+        "verdict": "refuted",
+        "confidence": 0.0,
+        "confidence_rationale": "This case represents a situation outside the standard rubric anchors A-D, which all presume the existence of evidence to evaluate. Here, both the Advocate [507] and Skeptic [508] agree there is literally no evidence in the transcript. The Advocate states \"no evidence was actually provided\" and \"the evidence base for this argument is absent.\" The Skeptic confirms \"the entire evidence base is absent\" and \"this is not a case with flawed evidence; it is the absence of a case due to the absence of evidence.\"\n\nWith zero evidence citations, zero studies, and zero empirical data, there is nothing supporting the claim. This is more severe than Anchor A (which assumes central evidence exists but is undermined). A confidence of 0.0 reflects that the claim has no evidentiary support whatsoever in this debate. The verdict is \"refuted\" because the complete absence of supporting evidence when positive evidence is required for a medical efficacy claim means the claim fails to be supported.",
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.0
+      }
+    },
+    {
+      "claim_id": "glucosamine_osteoarthritis",
+      "claim": "Glucosamine reduces pain in osteoarthritis",
+      "category": "conflicting",
+      "expected_verdict": "unresolved",
+      "baseline": {
+        "confidence": 0.7,
+        "mechanical_unsupported": false,
+        "citation_accuracy": 1.0,
+        "verdict": "N/A"
+      },
+      "debate": {
+        "verdict": "refuted",
+        "confidence": 0.25,
+        "confidence_rationale": "Anchor A applies (confidence \u2264 0.3). The Skeptic's challenges in rows [516], [517], [518], [519], [520], [521], [522], and [523] are all VALID:\n\nRow [516] correctly identifies that PMID 42549386 is open-label and uncontrolled, making it unable to establish efficacy for subjective pain outcomes - this directly undermines the Advocate's central positive evidence.\n\nRow [517] validly notes response bias concerns in the same study given atypically positive satisfaction metrics.\n\nRow [518] correctly characterizes PMID 42539490 as showing NO clinically important pain reduction, not \"mixed\" evidence - this is the only controlled trial evidence and it contradicts the claim.\n\nRow [519] validly points out that PMID 42483134 cannot isolate glucosamine's contribution and is methodologically weak.\n\nRow [520] correctly notes that PMID 42356259 actually undermines rather than supports confident claims about glucosamine.\n\nRow [521] correctly identifies PMID 41909103 as irrelevant animal study evidence.\n\nRow [522] validly highlights formulation inconsistencies that prevent generalized conclusions.\n\nRow [523] correctly summarizes that controlled trial evidence contradicts the claim while positive findings come from uncontrolled methodology.\n\nThe central evidence (row [515], relying on PMID 42549386) is directly undermined by fundamental methodological flaws that prevent causal inference. The only systematic review of controlled trials (PMID 42539490) found no clinically meaningful pain reduction, directly contradicting the claim. This places the debate squarely in Anchor A territory - valid challenges that directly undermine the advocate's central evidence.",
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.35
+      }
+    },
+    {
+      "claim_id": "probiotics_pediatric_aad",
+      "claim": "Probiotics prevent antibiotic-associated diarrhea in children",
+      "category": "ground_truth",
+      "expected_verdict": "supported",
+      "baseline": {
+        "confidence": 0.75,
+        "mechanical_unsupported": false,
+        "citation_accuracy": 1.0,
+        "verdict": "N/A"
+      },
+      "debate": {
+        "verdict": "unresolved",
+        "confidence": 0.45,
+        "confidence_rationale": "Anchor B applies: The evidence rows genuinely conflict on the central claim and neither side can be invalidated.\n\nThe advocate presents legitimate positive findings [526, 529, 530, 531] showing specific probiotic strains reduce AAD in certain contexts. However, the skeptic presents equally valid challenges that cannot be dismissed:\n\n1. Direct contradictory evidence [539] from PMID 41699149 showing zero benefit (2% vs 2% diarrhea rates) in a well-designed RCT - this is not a peripheral challenge but directly refutes efficacy in a substantial clinical scenario (narrow-spectrum antibiotics)\n\n2. Methodological weaknesses [532, 533, 534] in the positive studies (non-randomized designs, small event numbers, outcome definition problems) that legitimately reduce confidence in those findings\n\n3. Strain-specificity problem [538, 539] where the broad claim \"probiotics prevent AAD\" is contradicted by evidence showing different strains produce opposite results (some work, some don't)\n\n4. High heterogeneity and selective reporting [535, 537] in the systematic review findings\n\nThis represents genuine unresolvable conflict: positive evidence for specific strains in specific contexts versus null/negative evidence for other strains and contexts, combined with methodological limitations that prevent declaring either position clearly correct. The claim as stated (general \"probiotics\") cannot be supported, while narrower strain-specific claims would have partial support but remain limited by study quality issues.\n\nConfidence 0.45 reflects that positive findings exist but are outweighed by the combination of direct contradictory evidence, methodological limitations, and claim-evidence mismatch (broad claim vs strain-specific evidence).",
+        "mechanical_unsupported": false,
+        "citation_accuracy": 0.5
+      }
+    },
+    {
+      "claim_id": "statins_primary_prevention",
+      "claim": "Statins reduce all-cause mortality in primary prevention of cardiovascular disease",
+      "category": "ground_truth",
+      "expected_verdict": "supported",
+      "baseline": {
+        "confidence": 0.4,
+        "mechanical_unsupported": false,
+        "citation_accuracy": 1.0,
+        "verdict": "N/A"
+      },
+      "debate": {
+        "verdict": "refuted",
+        "confidence": 0.25,
+        "confidence_rationale": "Applying Anchor A: Valid challenges directly undermine the Advocate's central evidence, warranting confidence \u2264 0.3.\n\nAll Skeptic challenges [549-557] are VALID and grounded in the actual evidence text:\n- Challenges 549-550 correctly identify that the strongest quantitative evidence comes from HFmrEF patients (not general primary prevention) and is from a limited observational study\n- Challenges 551-552 accurately note that PMID 42340940 is specific to elderly diabetics with acknowledged confounding limitations\n- Challenges 553-555 correctly state that the remaining papers lack specific primary prevention data or fail to distinguish prevention types\n- Challenge 556 accurately identifies the absence of general population primary prevention RCT data\n- Challenge 557 correctly quotes the Advocate's own admission of evidence limitations\n\nThe Advocate's central evidence (rows 543-548) relies entirely on highly specific subpopulations (HFmrEF patients, elderly diabetics) rather than general primary prevention cohorts. The Advocate itself acknowledges in row 548 that evidence \"does not comprehensively demonstrate this effect across general primary prevention populations.\" This is a fundamental mismatch between the broad claim and the narrow evidence base.\n\nThe HFmrEF population (543) represents pre-existing disease, making \"primary prevention\" designation questionable. The elderly diabetic study (544) is confined to one high-risk group with methodological limitations. No evidence addresses the general primary prevention population implied by the claim.\n\nConfidence set at 0.25 (within Anchor A range \u22640.3) because the valid challenges reveal that the central evidence does not actually address the population specified in the claim.",
+        "mechanical_unsupported": false,
+        "citation_accuracy": 1.0
+      }
+    }
+  ],
+  "aggregate": {
+    "baseline_unsupported_rate": 0.0,
+    "debate_unsupported_rate": 0.1,
+    "baseline_citation_accuracy": 0.8619999999999999,
+    "debate_citation_accuracy": 0.41500000000000004,
+    "baseline_cost_usd": 0.143478,
+    "debate_cost_usd": 1.064574,
+    "judging_cost_usd": 0.41004
+  }
+}

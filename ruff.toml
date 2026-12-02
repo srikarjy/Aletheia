@@ -1,0 +1,6 @@
+target-version = "py312"
+
+[lint]
+# 43 pre-existing F401/F541/F821/E402/F841 findings (counted 2026-12-02) are not yet
+# fixed. CI gates on syntax-level errors only until that cleanup lands.
+select = ["E9", "F63", "F7"]
