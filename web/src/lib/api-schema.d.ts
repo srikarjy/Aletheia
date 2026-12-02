@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/batch/debate": {
+    "/genai/dna-degradation/analyze": {
         parameters: {
             query?: never;
             header?: never;
@@ -14,57 +14,21 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Batch Debate
-         * @description Submit multiple claims for batch debate processing.
+         * Dna Degradation Analysis
+         * @description Audit where a DNA-to-language transformer pipeline can lose information.
+         *
+         *     This endpoint is deterministic and has no LLM or database dependency.  It
+         *     provides the baseline ledger that future model adapters enrich with measured
+         *     hidden-state, attention, logit, and output-grounding metrics.
          */
-        post: operations["batch_debate_batch_debate_post"];
+        post: operations["dna_degradation_analysis_genai_dna_degradation_analyze_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/batch/debate/{batch_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Batch Status
-         * @description Get batch processing status.
-         */
-        get: operations["get_batch_status_batch_debate__batch_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/batch/eval/claims": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Eval Claims
-         * @description List the curated evaluation claims with metadata.
-         */
-        get: operations["list_eval_claims_batch_eval_claims_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/batch/eval/run": {
+    "/learning/audit-response": {
         parameters: {
             query?: never;
             header?: never;
@@ -74,11 +38,166 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Run Full Eval
-         * @description Run the full curated evaluation set (Phase 5+).
+         * Learning Audit Response
+         * @description Audit a learning response without automatically grading the student.
          */
-        post: operations["run_full_eval_batch_eval_run_post"];
+        post: operations["learning_audit_response_learning_audit_response_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/debate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Debate Sync
+         * @description Synchronous debate endpoint. Runs single_call: real retrieval + one
+         *     rubric-anchored Claude call (see app/agents/single_call.py's module
+         *     docstring for why this is the default over the multi-agent pipeline).
+         *     Uses caching for repeated claims.
+         */
+        post: operations["debate_sync_debate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/debate/multi-agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Debate Multi Agent
+         * @description Runs the original Advocate -> Skeptic -> Synthesizer pipeline explicitly.
+         *     Not the default (see POST /debate) -- kept reachable because it's the
+         *     eval harness's (run_phase6.py) subject; the comparison against
+         *     single_call only means something if this keeps running under the same
+         *     conditions it was measured under. Expected latency: ~74 seconds.
+         *     Not cached, unlike /debate, so eval runs always get a fresh pass.
+         */
+        post: operations["debate_multi_agent_debate_multi_agent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/debate/async": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Debate Async
+         * @description Asynchronous debate endpoint. Submits job to background queue and returns job ID.
+         *     Poll /debate/jobs/{job_id} for status. Better for production use.
+         */
+        post: operations["debate_async_debate_async_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/debate/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Job Status
+         * @description Poll for async debate job status. Someone else's job is indistinguishable from a
+         *     missing one (404), so job ids cannot be probed for existence.
+         */
+        get: operations["get_job_status_debate_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Job
+         * @description Delete one of your jobs (an admin may delete any).
+         */
+        delete: operations["delete_job_debate_jobs__job_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/debate/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Jobs
+         * @description List recent debate jobs: your own, or everyone's if you are an admin.
+         */
+        get: operations["list_jobs_debate_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/memory/research": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Research Memory
+         * @description Return compact metadata for your recent analyses, newest first (admin: everyone's).
+         */
+        get: operations["list_research_memory_memory_research_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/memory/research/{debate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Research Memory
+         * @description Reopen the exact response saved for one of your prior analyses.
+         */
+        get: operations["get_research_memory_memory_research__debate_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Research Memory */
+        delete: operations["delete_research_memory_memory_research__debate_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -144,120 +263,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/debate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Debate Sync
-         * @description Synchronous debate endpoint. Runs single_call: real retrieval + one
-         *     rubric-anchored Claude call (see app/agents/single_call.py's module
-         *     docstring for why this is the default over the multi-agent pipeline).
-         *     Uses caching for repeated claims.
-         */
-        post: operations["debate_sync_debate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/debate/async": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Debate Async
-         * @description Asynchronous debate endpoint. Submits job to background queue and returns job ID.
-         *     Poll /debate/jobs/{job_id} for status. Better for production use.
-         */
-        post: operations["debate_async_debate_async_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/debate/jobs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Jobs
-         * @description List recent debate jobs: your own, or everyone's if you are an admin.
-         */
-        get: operations["list_jobs_debate_jobs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/debate/jobs/{job_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Job Status
-         * @description Poll for async debate job status. Someone else's job is indistinguishable from a
-         *     missing one (404), so job ids cannot be probed for existence.
-         */
-        get: operations["get_job_status_debate_jobs__job_id__get"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete Job
-         * @description Delete one of your jobs (an admin may delete any).
-         */
-        delete: operations["delete_job_debate_jobs__job_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/debate/multi-agent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Debate Multi Agent
-         * @description Runs the original Advocate -> Skeptic -> Synthesizer pipeline explicitly.
-         *     Not the default (see POST /debate) -- kept reachable because it's the
-         *     eval harness's (run_phase6.py) subject; the comparison against
-         *     single_call only means something if this keeps running under the same
-         *     conditions it was measured under. Expected latency: ~74 seconds.
-         *     Not cached, unlike /debate, so eval runs always get a fresh pass.
-         */
-        post: operations["debate_multi_agent_debate_multi_agent_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/health": {
         parameters: {
             query?: never;
@@ -278,7 +283,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/memory/research": {
+    "/batch/debate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batch Debate
+         * @description Submit multiple claims for batch debate processing.
+         */
+        post: operations["batch_debate_batch_debate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/batch/debate/{batch_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -286,10 +311,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Research Memory
-         * @description Return compact metadata for your recent analyses, newest first (admin: everyone's).
+         * Get Batch Status
+         * @description Get batch processing status.
          */
-        get: operations["list_research_memory_memory_research_get"];
+        get: operations["get_batch_status_batch_debate__batch_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -298,7 +323,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/memory/research/{debate_id}": {
+    "/batch/eval/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Full Eval
+         * @description Run the full curated evaluation set (Phase 5+).
+         */
+        post: operations["run_full_eval_batch_eval_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/batch/eval/claims": {
         parameters: {
             query?: never;
             header?: never;
@@ -306,14 +351,30 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Research Memory
-         * @description Reopen the exact response saved for one of your prior analyses.
+         * List Eval Claims
+         * @description List the curated evaluation claims with metadata.
          */
-        get: operations["get_research_memory_memory_research__debate_id__get"];
+        get: operations["list_eval_claims_batch_eval_claims_get"];
         put?: never;
         post?: never;
-        /** Delete Research Memory */
-        delete: operations["delete_research_memory_memory_research__debate_id__delete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/a2a": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A2A Jsonrpc */
+        post: operations["a2a_jsonrpc_a2a_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -325,13 +386,13 @@ export interface components {
     schemas: {
         /** AsyncDebateRequest */
         AsyncDebateRequest: {
+            /** Claim */
+            claim: string;
             /**
              * Async Mode
              * @default false
              */
             async_mode: boolean;
-            /** Claim */
-            claim: string;
             /**
              * Multi Agent
              * @default false
@@ -342,6 +403,10 @@ export interface components {
         BatchJobResponse: {
             /** Batch Id */
             batch_id: string;
+            /** Status */
+            status: string;
+            /** Total Claims */
+            total_claims: number;
             /** Completed */
             completed: number;
             /** Failed */
@@ -353,20 +418,55 @@ export interface components {
             results: {
                 [key: string]: unknown;
             }[];
-            /** Status */
-            status: string;
-            /** Total Claims */
-            total_claims: number;
         };
         /** BatchRequest */
         BatchRequest: {
+            /** Claims */
+            claims: string[];
             /**
              * Async Mode
              * @default true
              */
             async_mode: boolean;
-            /** Claims */
-            claims: string[];
+        };
+        /** DNADegenerationRequest */
+        DNADegenerationRequest: {
+            /** Sequence */
+            sequence: string;
+            /**
+             * K
+             * @default 3
+             */
+            k: number;
+            /**
+             * Stride
+             * @default 1
+             */
+            stride: number;
+            /**
+             * Max Tokens
+             * @default 2048
+             */
+            max_tokens: number;
+        };
+        /** DNADegenerationResponse */
+        DNADegenerationResponse: {
+            /** Sequence Length */
+            sequence_length: number;
+            /** Normalized Sequence */
+            normalized_sequence: string;
+            /** Configuration */
+            configuration: {
+                [key: string]: unknown;
+            };
+            /** Stages */
+            stages: {
+                [key: string]: unknown;
+            }[];
+            /** Loss Points */
+            loss_points: string[];
+            /** Claim Boundary */
+            claim_boundary: string;
         };
         /** DebateRequest */
         DebateRequest: {
@@ -375,56 +475,104 @@ export interface components {
         };
         /** DebateResponse */
         DebateResponse: {
-            /** Claim */
-            claim: string;
-            /** Conclusion */
-            conclusion: string;
-            /** Confidence */
-            confidence: number;
-            /** Confidence Rationale */
-            confidence_rationale: string;
             /**
              * Debate Id
              * Format: uuid
              */
             debate_id: string;
-            /** Driving Provenance Ids */
-            driving_provenance_ids: number[];
-            signal_breakdown?: components["schemas"]["SignalBreakdown"] | null;
-            /** Sources */
-            sources: components["schemas"]["Source"][];
-            /** Transcript */
-            transcript: components["schemas"]["TranscriptEntry"][];
+            /** Claim */
+            claim: string;
+            /** Conclusion */
+            conclusion: string;
             /** Verdict */
             verdict: string;
+            /** Confidence */
+            confidence: number;
+            /** Confidence Rationale */
+            confidence_rationale: string;
+            signal_breakdown?: components["schemas"]["SignalBreakdown"] | null;
+            /** Driving Provenance Ids */
+            driving_provenance_ids: number[];
+            /** Transcript */
+            transcript: components["schemas"]["TranscriptEntry"][];
+            /** Sources */
+            sources: components["schemas"]["Source"][];
+            /** Biolab Claim Id */
+            biolab_claim_id?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** JSONRPCRequest */
+        JSONRPCRequest: {
+            /**
+             * Jsonrpc
+             * @default 2.0
+             */
+            jsonrpc: string;
+            /** Id */
+            id?: string | number | null;
+            /** Method */
+            method: string;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+        } & {
+            [key: string]: unknown;
+        };
         /** JobStatusResponse */
         JobStatusResponse: {
+            /** Job Id */
+            job_id: string;
+            /** Status */
+            status: string;
+            /** Debate Id */
+            debate_id?: string | null;
+            result?: components["schemas"]["DebateResponse"] | null;
+            /** Error */
+            error?: string | null;
+            /** Created At */
+            created_at: number;
+            /** Started At */
+            started_at?: number | null;
+            /** Completed At */
+            completed_at?: number | null;
             /**
              * Cache Hit
              * @default false
              */
             cache_hit: boolean;
-            /** Completed At */
-            completed_at?: number | null;
-            /** Created At */
-            created_at: number;
-            /** Debate Id */
-            debate_id?: string | null;
-            /** Error */
-            error?: string | null;
-            /** Job Id */
-            job_id: string;
-            result?: components["schemas"]["DebateResponse"] | null;
-            /** Started At */
-            started_at?: number | null;
+        };
+        /** LearningAuditInput */
+        LearningAuditInput: {
+            /** Question */
+            question: string;
+            /** Student Attempt */
+            student_attempt: string;
+            /** Course Context */
+            course_context: string;
+            /** Learning Objective */
+            learning_objective: string;
+            /** Reference Answer */
+            reference_answer?: string | null;
+        };
+        /** LearningAuditResponse */
+        LearningAuditResponse: {
             /** Status */
             status: string;
+            /** Summary */
+            summary: string;
+            /** Next Actions */
+            next_actions: string[];
+            /** Artifacts */
+            artifacts: string[];
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
         };
         /**
          * SignalBreakdown
@@ -437,42 +585,44 @@ export interface components {
          *     this field.
          */
         SignalBreakdown: {
-            /** Clinical Evidence */
-            clinical_evidence: number;
             /** Literature */
             literature: number;
-            /** Llm Rating */
-            llm_rating: number;
             /** Protein Evidence */
             protein_evidence: number;
+            /** Clinical Evidence */
+            clinical_evidence: number;
+            /** Llm Rating */
+            llm_rating: number;
         };
         /** Source */
         Source: {
-            /**
-             * Concern
-             * @default false
-             */
-            concern: boolean;
             /** Paper Id */
             paper_id: string;
+            /** Title */
+            title: string;
+            /** Used By */
+            used_by: string[];
             /**
              * Retracted
              * @default false
              */
             retracted: boolean;
+            /**
+             * Concern
+             * @default false
+             */
+            concern: boolean;
             /** Retraction Notice */
             retraction_notice?: string | null;
-            /** Title */
-            title: string;
-            /** Used By */
-            used_by: string[];
+            /** Retrieval Id */
+            retrieval_id?: string | null;
         };
         /** TranscriptEntry */
         TranscriptEntry: {
-            /** Action */
-            action: string;
             /** Agent */
             agent: string;
+            /** Action */
+            action: string;
             /** Detail */
             detail: {
                 [key: string]: unknown;
@@ -482,16 +632,16 @@ export interface components {
         };
         /** ValidationError */
         ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
             /** Location */
             loc: (string | number)[];
             /** Message */
             msg: string;
             /** Error Type */
             type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -502,7 +652,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    batch_debate_batch_debate_post: {
+    dna_degradation_analysis_genai_dna_degradation_analyze_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -511,7 +661,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BatchRequest"];
+                "application/json": components["schemas"]["DNADegenerationRequest"];
             };
         };
         responses: {
@@ -521,7 +671,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BatchJobResponse"];
+                    "application/json": components["schemas"]["DNADegenerationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -535,16 +685,18 @@ export interface operations {
             };
         };
     };
-    get_batch_status_batch_debate__batch_id__get: {
+    learning_audit_response_learning_audit_response_post: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                batch_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningAuditInput"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -552,7 +704,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BatchJobResponse"];
+                    "application/json": components["schemas"]["LearningAuditResponse"];
                 };
             };
             /** @description Validation Error */
@@ -562,121 +714,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_eval_claims_batch_eval_claims_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    run_full_eval_batch_eval_run_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    clear_cache_cache_clear_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    clear_embedding_cache_endpoint_cache_embeddings_clear_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    cache_stats_cache_stats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
                 };
             };
         };
     };
     debate_sync_debate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DebateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    debate_multi_agent_debate_multi_agent_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -729,40 +804,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobStatusResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_jobs_debate_jobs_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
                 };
             };
             /** @description Validation Error */
@@ -840,42 +881,12 @@ export interface operations {
             };
         };
     };
-    debate_multi_agent_debate_multi_agent_post: {
+    list_jobs_debate_jobs_get: {
         parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DebateRequest"];
+            query?: {
+                limit?: number;
+                offset?: number;
             };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DebateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    health_check_health_get: {
-        parameters: {
-            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -891,6 +902,15 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -969,6 +989,237 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_cache_cache_clear_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    clear_embedding_cache_endpoint_cache_embeddings_clear_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    cache_stats_cache_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    health_check_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    batch_debate_batch_debate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchJobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_batch_status_batch_debate__batch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchJobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_full_eval_batch_eval_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    list_eval_claims_batch_eval_claims_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    a2a_jsonrpc_a2a_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JSONRPCRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

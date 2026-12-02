@@ -130,12 +130,14 @@ function Result({ r }: { r: DebateResult }) {
                   <span className="text-xs opacity-70"> {s.paper_id}{cited.has(s.paper_id) ? " · cited" : ""}</span>
                   {s.retracted && <strong className="text-red-600"> RETRACTED</strong>}
                   {s.concern && <strong className="text-amber-600"> Expression of concern</strong>}
+                  {s.retrieval_id && !demo && <div className="text-xs opacity-60">Biolab record {s.retrieval_id}</div>}
                 </li>
               );
             })}
           </ul>
         </div>
       )}
+      {r.biolab_claim_id && <p className="text-xs opacity-70">Audit trail: Biolab claim {r.biolab_claim_id}</p>}
       <p className="text-xs opacity-70">Research tool, not medical advice. Open the sources and check them.</p>
     </section>
   );

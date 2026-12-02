@@ -7,6 +7,7 @@ Supports MOCK_RETRIEVAL=true for demo/deployment without Biolab dependency.
 """
 
 import asyncio
+from contextlib import asynccontextmanager
 import json
 import os
 from typing import Any
@@ -436,6 +437,31 @@ def _require_biolab_config() -> None:
             "BIOLAB_PROJECT_PATH/BIOLAB_DB_PATH not set and MOCK_RETRIEVAL is not "
             '"true" -- refusing to silently skip real retrieval.'
         )
+
+
+@asynccontextmanager
+async def biolab_session():
+    """One initialized Biolab subprocess, for callers that make several tool calls."""
+    _require_biolab_config()
+    biolab_path = os.environ["BIOLAB_PROJECT_PATH"]
+    params = StdioServerParameters(
+        command=os.environ.get("BIOLAB_PYTHON_BIN", f"{biolab_path}/.venv/bin/python"),
+        args=["-m", "biolab.server", "--stdio"],
+        cwd=biolab_path,
+        env={**os.environ, "BIOLAB_DB_PATH": os.environ["BIOLAB_DB_PATH"]},
+    )
+    async with stdio_client(params) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            yield session
+
+
+async def call_session_tool(session, tool_name: str, arguments: dict) -> dict:
+    result = await session.call_tool(tool_name, arguments)
+    if result.isError:
+        message = result.content[0].text if result.content else "unknown error"
+        raise RuntimeError(f"Biolab {tool_name} failed: {message}")
+    return json.loads(result.content[0].text)
 
 
 async def _call_biolab_tool(

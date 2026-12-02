@@ -12,6 +12,7 @@ caller sees is literally the audit trail, not a parallel summary that could drif
 from it.
 """
 
+import json
 import functools
 import hashlib
 import os
@@ -25,6 +26,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from app.ledger import record_evidence
 from app.budget import Budget, BudgetExceeded, budget_scope
 from app.quota import consume_run
 from app.auth import Principal, Role, require_admin, require_user
@@ -117,6 +119,16 @@ async def run_synthesis_pipeline(claim: str, debate_id: str) -> DebateResponse:
     try:
         result = await single_call(conn, claim, UUID(debate_id))
 
+        entry = await record_evidence(claim, debate_id, result)
+        if entry:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO provenance (debate_id, claim, agent, action, source_paper_id, detail) "
+                    "VALUES (%s, %s, %s, %s, %s, %s)",
+                    (debate_id, claim, "biolab", "ledger", None, json.dumps(entry)),
+                )
+            conn.commit()
+
         with conn.cursor() as cur:
             cur.execute(
                 "SELECT agent, action, source_paper_id, detail "
@@ -145,12 +157,14 @@ async def run_synthesis_pipeline(claim: str, debate_id: str) -> DebateResponse:
             retracted=bool(p.get("retracted")),
             concern=bool(p.get("concern")),
             retraction_notice=p.get("retraction_notice"),
+            retrieval_id=p.get("retrieval_id"),
         )
         for p in result["papers"]
     ] + [
         # Trial records are sources too — paper_id carries the NCT id, which
         # frontends can distinguish by its NCT prefix.
-        Source(paper_id=t["nct_id"], title=t["title"], used_by=["single_call"])
+        Source(paper_id=t["nct_id"], title=t["title"], used_by=["single_call"],
+               retrieval_id=t.get("retrieval_id"))
         for t in result.get("trials", [])
     ]
 
@@ -165,6 +179,7 @@ async def run_synthesis_pipeline(claim: str, debate_id: str) -> DebateResponse:
         driving_provenance_ids=result["driving_provenance_ids"],
         transcript=transcript,
         sources=sources,
+        biolab_claim_id=(entry or {}).get("biolab_claim_id"),
     )
 
 
