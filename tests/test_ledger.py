@@ -73,3 +73,38 @@ async def test_off_by_default_and_in_demo_retrieval(monkeypatch, flag, mock):
 @pytest.mark.asyncio
 async def test_nothing_recorded_without_evidence(enabled):
     assert await ledger.record_evidence("a claim", "d1", {"papers": [], "trials": [], "cited_ids": []}) is None
+
+
+def fake_wrapping(session):
+    """Like the real stdio client: errors leave the session wrapped in an ExceptionGroup."""
+    @asynccontextmanager
+    async def open_session():
+        try:
+            yield session
+        except Exception as exc:
+            raise ExceptionGroup("unhandled errors in a TaskGroup", [exc]) from None
+
+    return patch("app.ledger.biolab_session", open_session)
+
+
+@pytest.mark.asyncio
+async def test_warning_names_the_real_cause_and_the_partial_record(enabled):
+    with fake_wrapping(FakeSession(fail="link_claim_evidence")):
+        entry = await ledger.record_evidence("a claim", "d1", RESULT)
+    assert "boom" in entry["warning"]
+    assert entry["partial"] == {"project_id": "p1", "biolab_claim_id": "c1", "linked": 0}
+    assert "biolab_claim_id" not in entry
+
+
+@pytest.mark.asyncio
+async def test_timeout_is_named(enabled, monkeypatch):
+    import asyncio
+
+    class Slow(FakeSession):
+        async def call_tool(self, name, args):
+            await asyncio.sleep(1)
+
+    monkeypatch.setattr(ledger, "TIMEOUT_SECONDS", 0.01)
+    with fake(Slow()):
+        entry = await ledger.record_evidence("a claim", "d1", RESULT)
+    assert "TimeoutError" in entry["warning"]
