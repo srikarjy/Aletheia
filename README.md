@@ -153,7 +153,7 @@ The thesis of Aletheia is that debate reduces unsupported claims vs a single-mod
 
 ## Results & Limitations
 
-**Most recent real run (n=10):** the eval harness (`scripts/run_phase6.py`) was run end-to-end against real `claude-sonnet-4-5` calls (historical: retired on the Claude API 2026-11-30, so this exact run is no longer reproducible with that model ID) and real PubMed retrieval via Biolab MCP, across all 10 externally-cited claims.
+**Most recent real run (n=10):** the eval harness (`scripts/run_phase6.py`) was run end-to-end against real `claude-sonnet-4-5` calls (historical: retired on the Claude API 2026-11-30, so this exact run is no longer reproducible with that model ID) and real PubMed retrieval via Biolab MCP, across all 10 externally-cited claims. Raw per-claim output: [`results/phase6_n10/`](results/phase6_n10/).
 
 | Metric | Baseline (single-shot) | Debate (advocate→skeptic→synthesizer) | Delta |
 |---|---|---|---|
