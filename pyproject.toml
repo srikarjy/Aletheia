@@ -17,7 +17,7 @@ dependencies = [
     "anthropic (>=0.116.0,<0.117.0)",
     "structlog (>=25.1.0,<26.0.0)",
     "pyjwt (>=2.8.0,<3.0.0)",
-    "cryptography (>=42.0.0)"
+    "cryptography (>=51.0.1)"
 ]
 
 [project.optional-dependencies]
